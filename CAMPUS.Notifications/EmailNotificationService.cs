@@ -9,36 +9,53 @@ using Microsoft.Extensions.Logging;
 namespace CAMPUS.Notifications;
 
 /// <summary>Sends the CAMPUS e-mails and logs every one of them. It never throws, so an e-mail can never break an action.</summary>
-public class EmailNotificationService(
-    IEmailSender emailSender,
-    EmailTemplateBuilder templateBuilder,
-    IUserRepository userRepository,
-    INotificationLogRepository notificationLogRepository,
-    TimeProvider timeProvider,
-    ILogger<EmailNotificationService> logger) : INotificationService
+public class EmailNotificationService : INotificationService
 {
     private const int MaxErrorLength = 1000;
+
+    private readonly IEmailSender _sender;
+    private readonly EmailTemplateBuilder _templates;
+    private readonly IUserRepository _users;
+    private readonly INotificationLogRepository _logs;
+    private readonly TimeProvider _time;
+    private readonly ILogger<EmailNotificationService> _logger;
+
+    public EmailNotificationService(
+        IEmailSender sender,
+        EmailTemplateBuilder templates,
+        IUserRepository users,
+        INotificationLogRepository logs,
+        TimeProvider time,
+        ILogger<EmailNotificationService> logger)
+    {
+        _sender = sender;
+        _templates = templates;
+        _users = users;
+        _logs = logs;
+        _time = time;
+        _logger = logger;
+    }
 
     public async Task RequestSubmittedAsync(ServiceRequest request)
     {
         try
         {
-            var managers = await userRepository.GetByRoleAsync(Roles.FacilitiesManager);
+            var managers = await _users.GetByRoleAsync(Roles.FacilitiesManager);
             if (managers.Count == 0)
             {
-                logger.LogWarning("No facilities managers found, so no e-mail was sent for {RequestCode}.", request.RefCode());
+                _logger.LogWarning("No facilities managers found, so no e-mail was sent for {RequestCode}.", request.RefCode());
                 return;
             }
 
             foreach (var manager in managers)
             {
-                var message = templateBuilder.BuildRequestSubmitted(request, manager);
+                var message = _templates.BuildRequestSubmitted(request, manager);
                 await SendAndLogAsync(message, request.Id, NotificationType.RequestSubmitted);
             }
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "Sending the submitted e-mails for {RequestCode} failed.", request.RefCode());
+            _logger.LogError(exception, "Sending the submitted e-mails for {RequestCode} failed.", request.RefCode());
         }
     }
 
@@ -48,36 +65,36 @@ public class EmailNotificationService(
         {
             if (request.AssignedTeamId is null)
             {
-                logger.LogWarning("{RequestCode} has no team, so no assigned e-mail was sent.", request.RefCode());
+                _logger.LogWarning("{RequestCode} has no team, so no assigned e-mail was sent.", request.RefCode());
                 return;
             }
 
             if (request.Reporter is null || string.IsNullOrWhiteSpace(request.Reporter.Email))
             {
-                logger.LogWarning("{RequestCode} has no reporter e-mail, so the reporter gets no e-mail.", request.RefCode());
+                _logger.LogWarning("{RequestCode} has no reporter e-mail, so the reporter gets no e-mail.", request.RefCode());
             }
             else
             {
-                var reporterMessage = templateBuilder.BuildRequestAssigned(request);
+                var reporterMessage = _templates.BuildRequestAssigned(request);
                 await SendAndLogAsync(reporterMessage, request.Id, NotificationType.RequestAssigned);
             }
 
-            var members = await userRepository.GetByTeamAsync(request.AssignedTeamId.Value);
+            var members = await _users.GetByTeamAsync(request.AssignedTeamId.Value);
             if (members.Count == 0)
             {
-                logger.LogInformation("The team of {RequestCode} has no members, so no team e-mail was sent.", request.RefCode());
+                _logger.LogInformation("The team of {RequestCode} has no members, so no team e-mail was sent.", request.RefCode());
                 return;
             }
 
             foreach (var member in members)
             {
-                var memberMessage = templateBuilder.BuildTeamAssigned(request, member);
+                var memberMessage = _templates.BuildTeamAssigned(request, member);
                 await SendAndLogAsync(memberMessage, request.Id, NotificationType.TeamAssigned);
             }
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "Sending the assigned e-mails for {RequestCode} failed.", request.RefCode());
+            _logger.LogError(exception, "Sending the assigned e-mails for {RequestCode} failed.", request.RefCode());
         }
     }
 
@@ -89,32 +106,32 @@ public class EmailNotificationService(
 
         try
         {
-            await emailSender.SendAsync(message);
-            logger.LogInformation("{Type} e-mail for {RequestCode} was sent.", type, requestId.ToRefCode());
+            await _sender.SendAsync(message);
+            _logger.LogInformation("{Type} e-mail for {RequestCode} was sent.", type, requestId.ToRefCode());
         }
         catch (Exception exception)
         {
             succeeded = false;
             error = exception.Message.Length > MaxErrorLength ? exception.Message[..MaxErrorLength] : exception.Message;
-            logger.LogWarning(exception, "{Type} e-mail for {RequestCode} could not be sent.", type, requestId.ToRefCode());
+            _logger.LogWarning(exception, "{Type} e-mail for {RequestCode} could not be sent.", type, requestId.ToRefCode());
         }
 
         try
         {
-            await notificationLogRepository.AddAsync(new NotificationLog
+            await _logs.AddAsync(new NotificationLog
             {
                 ServiceRequestId = requestId,
                 Type = type,
                 RecipientEmail = message.ToAddress,
                 Subject = message.Subject,
-                SentAt = timeProvider.GetUtcNow().UtcDateTime,
+                SentAt = _time.GetUtcNow().UtcDateTime,
                 Succeeded = succeeded,
                 Error = error
             });
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "The log of the {Type} e-mail for {RequestCode} could not be saved.", type, requestId.ToRefCode());
+            _logger.LogError(exception, "The log of the {Type} e-mail for {RequestCode} could not be saved.", type, requestId.ToRefCode());
         }
     }
 }
