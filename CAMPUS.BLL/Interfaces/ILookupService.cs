@@ -3,17 +3,17 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace CAMPUS.BLL.Interfaces
+namespace CAMPUS.BLL.Interfaces;
+
+public interface ILookupService
 {
-    public interface ILookupService
-    {
-        /// <summary>Gets all campuses for the campus dropdown.</summary>
-        Task<List<Campus>> GetCampusesAsync();
+    // Campuses, ordered by name.
+    Task<List<Campus>> GetCampusesAsync();
 
-        /// <summary>Gets all categories for the category dropdown.</summary>
-        Task<List<Category>> GetCategoriesAsync();
+    // Categories, ordered by id (Other last).
+    Task<List<Category>> GetCategoriesAsync();
 
-        /// <summary>Gets all support teams for the team dropdown.</summary>
-        Task<List<Team>> GetTeamsAsync();
-    }
+    // Teams, ordered by name.
+    Task<List<Team>> GetTeamsAsync();
+}
 }
