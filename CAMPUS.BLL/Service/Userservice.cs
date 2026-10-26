@@ -11,15 +11,26 @@ namespace CAMPUS.BLL
         {
             _userDal = userDal;
         }
-        public Task<User> GetOrCreateAsync(string authId, string email, string name)
+        public async Task<User> GetOrCreateAsync(string authId, string email, string name)
         {
-            var user = _userDal.GetUserByAuthId(authId);
-            if (user != null)
+            var user = await _userDal.GetUserByAuthIdAsync(authId);
+            if (user != null) return user;
+
+          
+            if (!string.IsNullOrEmpty(email))
             {
-                return Task.FromResult(user);
+                user = await _userDal.GetUserByEmailAsync(email);
+                if (user != null)
+                {
+                    await _userDal.LinkAuthIdAsync(user, authId);
+                    return user;
+                }
             }
 
-            return _userDal.CreateUserAsync(authId, email, name);
+            return await _userDal.CreateUserAsync(authId, email, name);
         }
+
+        public Task<User?> GetByAuthIdAsync(string authId) =>
+        _userDal.GetUserByAuthIdAsync(authId);
     }
 }
