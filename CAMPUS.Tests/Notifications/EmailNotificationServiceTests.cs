@@ -1,5 +1,6 @@
 using CAMPUS.DOMAIN.Entities;
 using CAMPUS.DOMAIN.Enums;
+using CAMPUS.DOMAIN.Interface;
 using CAMPUS.DOMAIN.Repositories;
 using CAMPUS.Notifications;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -74,7 +75,7 @@ public class EmailNotificationServiceTests
     public async Task RequestSubmittedAsync_UserRepositoryThrows_DoesNotThrow()
     {
         // Arrange
-        _users.Setup(u => u.GetByRoleAsync(It.IsAny<string>())).ThrowsAsync(new InvalidOperationException("Database down"));
+        _users.Setup(u => u.GetByRoleAsync(It.IsAny<Roles>())).ThrowsAsync(new InvalidOperationException("Database down"));
 
         // Act
         var exception = await Record.ExceptionAsync(() => _service.RequestSubmittedAsync(NotificationTestData.Request2()));

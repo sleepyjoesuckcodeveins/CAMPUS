@@ -2,6 +2,7 @@ using CAMPUS.BLL.Notifications;
 using CAMPUS.DOMAIN.Entities;
 using CAMPUS.DOMAIN.Enums;
 using CAMPUS.DOMAIN.Formatting;
+using CAMPUS.DOMAIN.Interface;
 using CAMPUS.DOMAIN.Repositories;
 using Microsoft.Extensions.Logging;
 
