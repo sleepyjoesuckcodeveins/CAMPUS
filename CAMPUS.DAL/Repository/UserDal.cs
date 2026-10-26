@@ -15,10 +15,11 @@ namespace CAMPUS.DAL
             _context = context;
         }
 
-        public User? GetUserByAuthId(string authId)
-        {
-            return _context.Users.FirstOrDefault(u => u.Auth0Id == authId);
-        }
+        public Task<User?> GetUserByAuthIdAsync(string authId) =>
+            _context.Users.FirstOrDefaultAsync(u => u.Auth0Id == authId);
+
+        public Task<User?> GetUserByEmailAsync(string email) =>
+            _context.Users.FirstOrDefaultAsync(u => u.Email == email);
         public async Task<User> CreateUserAsync(string authId, string email, string name)
         {
             var user = new User
@@ -31,6 +32,11 @@ namespace CAMPUS.DAL
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
             return user;
+        }
+        public async Task LinkAuthIdAsync(User user, string authId)
+        {
+            user.Auth0Id = authId;
+            await _context.SaveChangesAsync();
         }
     }
 }
