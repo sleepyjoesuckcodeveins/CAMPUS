@@ -16,4 +16,4 @@ public interface ILookupService
     // Teams, ordered by name.
     Task<List<Team>> GetTeamsAsync();
 }
-}
+
