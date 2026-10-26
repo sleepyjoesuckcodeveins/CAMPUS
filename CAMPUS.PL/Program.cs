@@ -1,5 +1,10 @@
+<<<<<<< HEAD
 using Auth0.AspNetCore.Authentication;
 using CAMPUS.BLL;
+=======
+using CAMPUS.BLL.Interfaces;
+using CAMPUS.BLL.Services;
+>>>>>>> p3-requests
 using CAMPUS.DAL;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
@@ -51,6 +56,10 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 builder.Services.AddDbContext<CampusDbContext>(options =>
     options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
+
+// Services
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IRequestService, RequestService>();
 
 var app = builder.Build();
 
