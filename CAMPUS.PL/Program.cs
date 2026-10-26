@@ -1,8 +1,15 @@
 using Auth0.AspNetCore.Authentication;
 using CAMPUS.BLL;
+using CAMPUS.BLL.Interfaces;
+using CAMPUS.BLL.Services;
 using CAMPUS.DAL;
+<<<<<<< HEAD
+using CAMPUS.DAL.Repositories;
+using CAMPUS.DOMAIN.Repositories;
+=======
 using CAMPUS.DOMAIN.Interface;
 using CAMPUS.PL;
+>>>>>>> origin/dev
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -54,6 +61,15 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 builder.Services.AddDbContext<CampusDbContext>(options =>
     options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
+
+// Repositories
+builder.Services.AddScoped<IServiceRequestRepository, ServiceRequestRepository>();
+
+// Services
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IRequestService, RequestService>();         // Person 3
+builder.Services.AddScoped<IOverviewService, OverviewService>();       // Person 4
+builder.Services.AddScoped<IAssignmentService, AssignmentService>();   // Person 4
 
 var app = builder.Build();
 
