@@ -1,7 +1,7 @@
 using CAMPUS.BLL.Common;
 using CAMPUS.BLL.Interfaces;
 using CAMPUS.DOMAIN.Formatting;
-using CAMPUS.PL.Auth;
+using CAMPUS.DOMAIN.Interface;
 using CAMPUS.PL.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -36,8 +36,11 @@ public class CreateModel : RequestFormPageModel
             return Page();
         }
 
-        // 2. The real check and the save, in the service
+        // 2. Who is logged in? Nobody: go to the login first.
         var actor = await _currentUser.GetUserAsync();
+        if (actor is null) return Challenge();
+
+        // 3. The real check and the save, in the service
         var result = await _requests.CreateAsync(Input.ToRequestInput(), actor);
 
         switch (result.Kind)
@@ -57,7 +60,7 @@ public class CreateModel : RequestFormPageModel
                 return Page();
         }
 
-        // 3. Success: back to My requests with the REQ code
+        // 4. Success: back to My requests with the REQ code
         TempData["Success"] = string.Format(Messages.RequestCreated, result.Value.ToRefCode());
         return RedirectToPage("/Requests/Mine");
     }

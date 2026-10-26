@@ -2,7 +2,7 @@ using CAMPUS.BLL.Common;
 using CAMPUS.BLL.Interfaces;
 using CAMPUS.DOMAIN.Entities;
 using CAMPUS.DOMAIN.Formatting;
-using CAMPUS.PL.Auth;
+using CAMPUS.DOMAIN.Interface;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -27,6 +27,8 @@ public class DeleteModel : PageModel
     public async Task<IActionResult> OnGetAsync(int id)
     {
         var actor = await _currentUser.GetUserAsync();
+        if (actor is null) return Challenge();
+
         var result = await _requests.GetForViewAsync(id, actor);
 
         if (result.Kind == ResultKind.Forbidden)
@@ -52,6 +54,8 @@ public class DeleteModel : PageModel
     public async Task<IActionResult> OnPostAsync(int id)
     {
         var actor = await _currentUser.GetUserAsync();
+        if (actor is null) return Challenge();
+
         var result = await _requests.DeleteAsync(id, actor);
 
         switch (result.Kind)

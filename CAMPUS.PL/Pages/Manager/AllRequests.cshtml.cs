@@ -2,7 +2,7 @@ using CAMPUS.BLL.Common;
 using CAMPUS.BLL.Interfaces;
 using CAMPUS.DOMAIN.Entities;
 using CAMPUS.DOMAIN.Enums;
-using CAMPUS.PL.Auth;
+using CAMPUS.DOMAIN.Interface;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -38,6 +38,8 @@ public class AllRequestsModel : PageModel
     public async Task<IActionResult> OnGetAsync()
     {
         var actor = await _currentUser.GetUserAsync();
+        if (actor is null) return Challenge();
+
         var result = await _overview.GetAllAsync(Status, CampusId, actor);
 
         if (result.Kind == ResultKind.Forbidden)

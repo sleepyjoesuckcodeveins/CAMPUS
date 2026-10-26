@@ -1,7 +1,7 @@
 using CAMPUS.BLL.Common;
 using CAMPUS.BLL.Interfaces;
 using CAMPUS.DOMAIN.Formatting;
-using CAMPUS.PL.Auth;
+using CAMPUS.DOMAIN.Interface;
 using CAMPUS.PL.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -24,6 +24,8 @@ public class EditModel : RequestFormPageModel
     public async Task<IActionResult> OnGetAsync(int id)
     {
         var actor = await _currentUser.GetUserAsync();
+        if (actor is null) return Challenge();
+
         var result = await _requests.GetForViewAsync(id, actor);
 
         if (result.Kind == ResultKind.Forbidden)
@@ -60,6 +62,8 @@ public class EditModel : RequestFormPageModel
         }
 
         var actor = await _currentUser.GetUserAsync();
+        if (actor is null) return Challenge();
+
         var result = await _requests.UpdateAsync(id, Input.ToRequestInput(), actor);
 
         switch (result.Kind)
