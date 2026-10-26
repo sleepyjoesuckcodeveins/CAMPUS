@@ -1,6 +1,6 @@
 using CAMPUS.BLL.Interfaces;
 using CAMPUS.DOMAIN.Entities;
-using CAMPUS.PL.Auth;
+using CAMPUS.DOMAIN.Interface;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace CAMPUS.PL.Pages.Requests;
@@ -26,6 +26,10 @@ public class MineModel : PageModel
     public async Task OnGetAsync()
     {
         _actor = await _currentUser.GetUserAsync();
+
+        // Nobody logged in: show the empty list instead of crashing.
+        if (_actor is null) return;
+
         Requests = await _requests.GetMineAsync(_actor);
     }
 
