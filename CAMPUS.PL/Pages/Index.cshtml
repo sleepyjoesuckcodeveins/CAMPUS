@@ -1,10 +1,8 @@
 @page
 @model IndexModel
-@using CAMPUS.BLL.Common
-@using CAMPUS.DOMAIN
+@using CAMPUS.DOMAIN.Enums
 @using CAMPUS.DOMAIN.Formatting
 @using CAMPUS.PL.Helpers
-@inject IWebHostEnvironment Environment
 @{
     ViewData["Title"] = "Home";
 }
@@ -16,13 +14,9 @@
             <span class="brand-mark" aria-hidden="true">C</span>
             <h1 class="page-title">Welcome to CAMPUS</h1>
             <p class="page-subtitle mb-4">Log in with your CGI account to report an issue or follow up on a request.</p>
-            <a class="btn btn-campus" asp-page="/Account/Login">
+            <a class="btn btn-campus" asp-page="/Login">
                 <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Log in
             </a>
-            @if (Environment.IsDevelopment())
-            {
-                <div class="mt-3"><a asp-page="/Account/DevLogin">Use a test user</a></div>
-            }
         </div>
     </div>
     return;
@@ -47,7 +41,7 @@
     <div class="card-c">
         <div class="empty-state">
             <i class="bi bi-people" aria-hidden="true"></i>
-            <p>@Messages.NoTeam</p>
+            <p>You aren't linked to a support team yet. Ask the administrator to add you to a team.</p>
         </div>
     </div>
     return;
@@ -93,7 +87,7 @@
         {
             <div class="empty-state">
                 <i class="bi bi-inbox" aria-hidden="true"></i>
-                <p>@Messages.LatestEmpty</p>
+                <p>There are no requests yet.</p>
             </div>
         }
         else

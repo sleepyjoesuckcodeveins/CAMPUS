@@ -1,7 +1,59 @@
+using Auth0.AspNetCore.Authentication;
+using CAMPUS.BLL;
+using CAMPUS.DAL;
+using CAMPUS.DOMAIN.Interface;
+using CAMPUS.PL;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
+
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+builder.Services.AddAuth0WebAppAuthentication(options =>
+{
+    options.Domain = builder.Configuration["Auth0:Domain"];
+    options.ClientId = builder.Configuration["Auth0:ClientId"];
+    options.ClientSecret = builder.Configuration["Auth0:ClientSecret"];
+    options.OpenIdConnectEvents = new OpenIdConnectEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var principal = context.Principal!;
+            var authId = principal.FindFirstValue(ClaimTypes.NameIdentifier)!;
+            var email = principal.FindFirstValue(ClaimTypes.Email) ?? "";
+            var name = principal.FindFirstValue("name") ?? email;
+
+            var service = context.HttpContext.RequestServices.GetRequiredService<UserService>();
+            // Get or create the user in the database based on the Auth0 ID
+            var user = await service.GetOrCreateAsync(authId, email, name);
+
+            var identity = (ClaimsIdentity)principal.Identity!;
+            identity.AddClaim(new Claim(ClaimTypes.Role, user.Role.ToString()));
+        },
+        OnRemoteFailure = context =>
+        {
+            context.HandleResponse();
+            context.Response.Redirect("/Error");
+            return Task.CompletedTask;
+        }
+    };
+});
+builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<UserDal>();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+
+
 builder.Services.AddRazorPages();
+
+var connectionString = builder.Configuration.GetConnectionString("CampusDb");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException("Connection string 'CampusDb' is missing.");
+}
+
+builder.Services.AddDbContext<CampusDbContext>(options =>
+    options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
 
 var app = builder.Build();
 
@@ -9,7 +61,6 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -17,6 +68,7 @@ app.UseHttpsRedirection();
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

@@ -1,4 +1,3 @@
-using CAMPUS.DOMAIN;
 using CAMPUS.DOMAIN.Entities;
 using CAMPUS.DOMAIN.Enums;
 using CAMPUS.DOMAIN.Repositories;

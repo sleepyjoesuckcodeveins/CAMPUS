@@ -1,7 +1,7 @@
 using CAMPUS.BLL.Interfaces;
 using CAMPUS.BLL.Models;
-using CAMPUS.DOMAIN;
-using CAMPUS.PL.Auth;
+using CAMPUS.DOMAIN.Enums;
+using CAMPUS.DOMAIN.Interface;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace CAMPUS.PL.Pages;
@@ -19,7 +19,7 @@ public class IndexModel : PageModel
 
     public bool IsLoggedIn { get; private set; }
     public string FirstName { get; private set; } = string.Empty;
-    public string Role { get; private set; } = string.Empty;
+    public Roles? Role { get; private set; }
     public bool HasNoTeam { get; private set; }
     public DashboardStats Stats { get; private set; } = new();
 
@@ -39,13 +39,13 @@ public class IndexModel : PageModel
 
     public async Task OnGetAsync()
     {
-        IsLoggedIn = _currentUser.IsLoggedIn;
-        if (!IsLoggedIn)
+        var actor = await _currentUser.GetUserAsync();
+        IsLoggedIn = actor is not null;
+        if (actor is null)
         {
             return;
         }
 
-        var actor = await _currentUser.GetUserAsync();
         FirstName = actor.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? string.Empty;
         Role = actor.Role;
         HasNoTeam = actor.Role == Roles.SupportTeam && actor.TeamId is null;

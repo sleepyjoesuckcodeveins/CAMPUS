@@ -1,6 +1,6 @@
 using CAMPUS.BLL.Interfaces;
 using CAMPUS.BLL.Models;
-using CAMPUS.DOMAIN;
+using CAMPUS.DOMAIN.Enums;
 using CAMPUS.DOMAIN.Entities;
 using CAMPUS.DOMAIN.Repositories;
 

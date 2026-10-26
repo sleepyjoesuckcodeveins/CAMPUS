@@ -1,17 +1,17 @@
-@using CAMPUS.DOMAIN
+@using CAMPUS.DOMAIN.Enums
 @using CAMPUS.DOMAIN.Formatting
-@using CAMPUS.PL.Auth
+@using CAMPUS.DOMAIN.Interface
 @using CAMPUS.PL.Helpers
 @inject ICurrentUserService CurrentUser
-@inject IWebHostEnvironment Environment
 @{
     var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? string.Empty;
+    var user = await CurrentUser.GetUserAsync();
 
     var menu = new List<(string Page, string Text, string Icon)>();
-    if (CurrentUser.IsLoggedIn)
+    if (user is not null)
     {
         menu.Add(("/Index", "Home", "bi-grid"));
-        switch (CurrentUser.Role)
+        switch (user.Role)
         {
             case Roles.Employee:
                 menu.Add(("/Requests/Create", "New request", "bi-plus-lg"));
@@ -56,7 +56,7 @@
                 </span>
             </a>
 
-            @if (CurrentUser.IsLoggedIn)
+            @if (user is not null)
             {
                 <nav aria-label="Main menu" class="flex-grow-1">
                     <div class="menu-label">Workspace</div>
@@ -76,28 +76,22 @@
 
                 <div>
                     <div class="user-card">
-                        <span class="avatar" aria-hidden="true">@CurrentUser.Name.Initials()</span>
+                        <span class="avatar" aria-hidden="true">@user.Name.Initials()</span>
                         <div class="min-w-0">
-                            <div class="user-name">@CurrentUser.Name</div>
-                            <div class="user-role">@RequestFormatting.RoleLabel(CurrentUser.Role)</div>
+                            <div class="user-name">@user.Name</div>
+                            <div class="user-role">@RequestFormatting.RoleLabel(user.Role)</div>
                         </div>
-                        <form method="post" asp-page="/Account/Logout">
-                            <button type="submit" class="icon-button" title="Log out" aria-label="Log out">
-                                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-                            </button>
-                        </form>
+                        <a class="icon-button ms-auto" asp-page="/Logout" title="Log out" aria-label="Log out">
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                        </a>
                     </div>
-                    @if (Environment.IsDevelopment())
-                    {
-                        <a class="switch-user" asp-page="/Account/DevLogin">Switch user</a>
-                    }
                 </div>
             }
         </aside>
 
         <div class="main-area">
             <header class="topbar">
-                @if (CurrentUser.IsLoggedIn && CurrentUser.Role == Roles.Employee)
+                @if (user?.Role == Roles.Employee)
                 {
                     <a class="btn btn-campus" asp-page="/Requests/Create">
                         <i class="bi bi-plus-lg" aria-hidden="true"></i>New request
