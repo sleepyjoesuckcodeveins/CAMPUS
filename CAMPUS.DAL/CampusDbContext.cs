@@ -52,6 +52,26 @@ namespace CAMPUS.DAL
                 e.HasIndex(u => u.Auth0Id).IsUnique().HasFilter("[Auth0Id] IS NOT NULL");
             });
 
+            modelBuilder.Entity<ServiceRequest>().ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_ServiceRequests_Status", "[Status] BETWEEN 0 AND 2");
+                t.HasCheckConstraint("CK_ServiceRequests_Priority", "[Priority] BETWEEN 0 AND 3");
+                t.HasCheckConstraint("CK_ServiceRequests_ResolvedAt", "[Status] <> 2 OR [ResolvedAt] IS NOT NULL");
+                t.HasCheckConstraint("CK_ServiceRequests_AssignedAt", "[AssignedTeamId] IS NULL OR [AssignedAt] IS NOT NULL");
+            });
+
+            modelBuilder.Entity<NotificationLog>().ToTable(t =>
+                t.HasCheckConstraint("CK_NotificationLogs_Type", "[Type] BETWEEN 0 AND 2"));
+
+            modelBuilder.Entity<User>().ToTable(t =>
+                t.HasCheckConstraint("CK_Users_Role", "[Role] BETWEEN 0 AND 3"));
+
+            // NEW: extra indexes for the lists and the dashboard
+            modelBuilder.Entity<ServiceRequest>().HasIndex(r => r.Status);
+            modelBuilder.Entity<ServiceRequest>().HasIndex(r => r.CreatedAt);
+            modelBuilder.Entity<Comment>().HasIndex(c => new { c.ServiceRequestId, c.CreatedAt });
+
+
             SeedData.Apply(modelBuilder);
         }
     }

@@ -1,3 +1,7 @@
+using CAMPUS.BLL.Interfaces;
+using CAMPUS.BLL.Services;
+using CAMPUS.DAL.Repositories;
+using CAMPUS.DOMAIN.Repositories;
 using CAMPUS.DAL;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,6 +17,9 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 builder.Services.AddDbContext<CampusDbContext>(options =>
     options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
+
+builder.Services.AddScoped<ILookupRepository, LookupRepository>();
+builder.Services.AddScoped<ILookupService, LookupService>();
 
 var app = builder.Build();
 
