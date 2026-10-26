@@ -3,6 +3,7 @@ using CAMPUS.BLL;
 using CAMPUS.DAL;
 using CAMPUS.DOMAIN.Interface;
 using CAMPUS.PL;
+using CAMPUS.PL.service;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -40,9 +41,8 @@ builder.Services.AddAuth0WebAppAuthentication(options =>
     };
 });
 builder.Services.AddScoped<UserService>();
-builder.Services.AddScoped<UserDal>();
+builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-
 
 builder.Services.AddRazorPages();
 
