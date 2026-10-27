@@ -1,60 +1,125 @@
-﻿<!DOCTYPE html>
+@using CAMPUS.DOMAIN.Enums
+@using CAMPUS.DOMAIN.Formatting
+@using CAMPUS.DOMAIN.Interface
+@using CAMPUS.PL.Helpers
+@inject ICurrentUserService CurrentUser
+@{
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? string.Empty;
+    var user = await CurrentUser.GetUserAsync();
+
+    var menu = new List<(string Page, string Text, string Icon)>();
+    if (user is not null)
+    {
+        menu.Add(("/Index", "Home", "bi-grid"));
+        switch (user.Role)
+        {
+            case Roles.Employee:
+                menu.Add(("/Requests/Create", "New request", "bi-plus-lg"));
+                menu.Add(("/Requests/Mine", "My requests", "bi-inbox"));
+                break;
+            case Roles.FacilitiesManager:
+                menu.Add(("/Manager/AllRequests", "All requests", "bi-card-list"));
+                break;
+            case Roles.SupportTeam:
+                menu.Add(("/Support/Assigned", "Assigned to me", "bi-person-workspace"));
+                break;
+            case Roles.Administrator:
+                menu.Add(("/Manager/AllRequests", "All requests", "bi-card-list"));
+                menu.Add(("/Admin/Users", "Teams and users", "bi-people"));
+                break;
+        }
+    }
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - CAMPUS</title>
-    <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/CAMPUS.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">CAMPUS</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                        </li>
+    <a class="skip-link" href="#main-content">Skip to content</a>
 
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Login">Login</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Logout">Logout</a>
-                        </li>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" asp-page="/Index">
+                <span class="brand-mark" aria-hidden="true">C</span>
+                <span>
+                    <span class="brand-name d-block">CAMPUS</span>
+                    <span class="brand-sub d-block">Facilities workspace</span>
+                </span>
+            </a>
 
+            @if (user is not null)
+            {
+                <nav aria-label="Main menu" class="flex-grow-1">
+                    <div class="menu-label">Workspace</div>
+                    <ul class="menu">
+                        @foreach (var item in menu)
+                        {
+                            var isActive = string.Equals(currentPage, item.Page, StringComparison.OrdinalIgnoreCase);
+                            <li>
+                                <a class="menu-link @(isActive ? "active" : "")" asp-page="@item.Page"
+                                   aria-current="@(isActive ? "page" : null)">
+                                    <i class="bi @item.Icon" aria-hidden="true"></i>@item.Text
+                                </a>
+                            </li>
+                        }
                     </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+                </nav>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - CAMPUS - <a asp-area="" asp-page="/Privacy">Privacy</a>
+                <div>
+                    <div class="user-card">
+                        <span class="avatar" aria-hidden="true">@user.Name.Initials()</span>
+                        <div class="min-w-0">
+                            <div class="user-name">@user.Name</div>
+                            <div class="user-role">@RequestFormatting.RoleLabel(user.Role)</div>
+                        </div>
+                        <a class="icon-button ms-auto" asp-page="/Logout" title="Log out" aria-label="Log out">
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+            }
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                @if (user?.Role == Roles.Employee)
+                {
+                    <a class="btn btn-campus" asp-page="/Requests/Create">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i>New request
+                    </a>
+                }
+            </header>
+
+            <main id="main-content" class="content" tabindex="-1">
+                @if (TempData["Success"] is string success)
+                {
+                    <div class="flash flash-success" role="status">
+                        <i class="bi bi-check-circle" aria-hidden="true"></i>@success
+                    </div>
+                }
+                @if (TempData["Error"] is string error)
+                {
+                    <div class="flash flash-error" role="alert">
+                        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>@error
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
         </div>
-    </footer>
+    </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

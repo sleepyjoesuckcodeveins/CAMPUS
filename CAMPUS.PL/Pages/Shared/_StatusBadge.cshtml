@@ -1,0 +1,12 @@
+@using CAMPUS.DOMAIN.Enums
+@using CAMPUS.DOMAIN.Formatting
+@model RequestStatus
+@{
+    var css = Model switch
+    {
+        RequestStatus.InProgress => "status-inprogress",
+        RequestStatus.Resolved => "status-resolved",
+        _ => "status-open"
+    };
+}
+<span class="badge-c @css"><span class="dot" aria-hidden="true"></span>@Model.ToLabel()</span>

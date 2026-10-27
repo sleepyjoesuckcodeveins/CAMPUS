@@ -1,0 +1,13 @@
+@using CAMPUS.DOMAIN.Enums
+@using CAMPUS.DOMAIN.Formatting
+@model Priority
+@{
+    var css = Model switch
+    {
+        Priority.Urgent => "priority-urgent",
+        Priority.High => "priority-high",
+        Priority.Low => "priority-low",
+        _ => "priority-medium"
+    };
+}
+<span class="badge-c @css">@Model.ToLabel()</span>

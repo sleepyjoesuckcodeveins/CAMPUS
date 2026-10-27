@@ -7,6 +7,7 @@ using CAMPUS.DAL.Repositories;
 using CAMPUS.DOMAIN.Interface;
 using CAMPUS.DOMAIN.Repositories;
 using CAMPUS.PL;
+using CAMPUS.PL.Registration;
 using CAMPUS.PL.service;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
@@ -46,6 +47,7 @@ builder.Services.AddAuth0WebAppAuthentication(options =>
 });
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<UserRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();   // used by the e-mails (Person 6)
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 builder.Services.AddRazorPages();
@@ -69,6 +71,10 @@ builder.Services.AddScoped<ILookupService, LookupService>();                // P
 builder.Services.AddScoped<IRequestService, RequestService>();              // Person 3
 builder.Services.AddScoped<IOverviewService, OverviewService>();            // Person 4
 builder.Services.AddScoped<IAssignmentService, AssignmentService>();        // Person 4
+builder.Services.AddScoped<IDashboardService, DashboardService>();          // Person 6
+
+// Notifications (Person 6)
+builder.Services.AddCampusNotifications(builder.Configuration);
 
 var app = builder.Build();
 
