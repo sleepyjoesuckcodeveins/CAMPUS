@@ -74,6 +74,9 @@ builder.Services.AddScoped<IDashboardService, DashboardService>();     // Person
 // Notifications (Person 6)
 builder.Services.AddCampusNotifications(builder.Configuration);
 
+builder.Services.AddScoped<ILookupRepository, LookupRepository>();
+builder.Services.AddScoped<ILookupService, LookupService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
