@@ -64,19 +64,18 @@ builder.Services.AddDbContext<CampusDbContext>(options =>
 
 // Repositories
 builder.Services.AddScoped<IServiceRequestRepository, ServiceRequestRepository>();
+builder.Services.AddScoped<ILookupRepository, LookupRepository>();          // Person 1
 
 // Services
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddScoped<IRequestService, RequestService>();         // Person 3
-builder.Services.AddScoped<IOverviewService, OverviewService>();       // Person 4
-builder.Services.AddScoped<IAssignmentService, AssignmentService>();   // Person 4
-builder.Services.AddScoped<IDashboardService, DashboardService>();     // Person 6
+builder.Services.AddScoped<ILookupService, LookupService>();                // Person 1
+builder.Services.AddScoped<IRequestService, RequestService>();              // Person 3
+builder.Services.AddScoped<IOverviewService, OverviewService>();            // Person 4
+builder.Services.AddScoped<IAssignmentService, AssignmentService>();        // Person 4
+builder.Services.AddScoped<IDashboardService, DashboardService>();          // Person 6
 
 // Notifications (Person 6)
 builder.Services.AddCampusNotifications(builder.Configuration);
-
-builder.Services.AddScoped<ILookupRepository, LookupRepository>();
-builder.Services.AddScoped<ILookupService, LookupService>();
 
 var app = builder.Build();
 
