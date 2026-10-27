@@ -6,8 +6,8 @@ namespace CAMPUS.BLL
 {
     public class UserService
     {
-        private readonly UserDal _userDal;
-        public UserService(UserDal userDal)
+        private readonly UserRepository _userDal;
+        public UserService(UserRepository userDal)
         {
             _userDal = userDal;
         }
