@@ -1,10 +1,125 @@
-﻿@page
+@page
 @model IndexModel
+@using CAMPUS.DOMAIN.Enums
+@using CAMPUS.DOMAIN.Formatting
+@using CAMPUS.PL.Helpers
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@if (!Model.IsLoggedIn)
+{
+    <div class="card-c login-card">
+        <div class="card-c-body">
+            <span class="brand-mark" aria-hidden="true">C</span>
+            <h1 class="page-title">Welcome to CAMPUS</h1>
+            <p class="page-subtitle mb-4">Log in with your CGI account to report an issue or follow up on a request.</p>
+            <a class="btn btn-campus" asp-page="/Login">
+                <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Log in
+            </a>
+        </div>
+    </div>
+    return;
+}
+
+<div class="page-header">
+    <div>
+        <div class="eyebrow">Dashboard</div>
+        <h1 class="page-title">Welcome back, @Model.FirstName</h1>
+        <p class="page-subtitle">@Model.Subtitle</p>
+    </div>
+    @if (Model.Role == Roles.Employee)
+    {
+        <a class="btn btn-campus" asp-page="/Requests/Create">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>New request
+        </a>
+    }
+</div>
+
+@if (Model.HasNoTeam)
+{
+    <div class="card-c">
+        <div class="empty-state">
+            <i class="bi bi-people" aria-hidden="true"></i>
+            <p>You aren't linked to a support team yet. Ask the administrator to add you to a team.</p>
+        </div>
+    </div>
+    return;
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label"><i class="bi bi-inbox" aria-hidden="true"></i>Open</div>
+            <div class="stat-value">@Model.Stats.Counts.Open</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label"><i class="bi bi-hourglass-split" aria-hidden="true"></i>In progress</div>
+            <div class="stat-value">@Model.Stats.Counts.InProgress</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label"><i class="bi bi-check2-circle" aria-hidden="true"></i>Resolved</div>
+            <div class="stat-value">@Model.Stats.Counts.Resolved</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>Urgent, not resolved</div>
+            <div class="stat-value">@Model.Stats.Counts.Urgent</div>
+        </div>
+    </div>
+</div>
+
+<div class="card-c">
+    <div class="card-c-header">
+        <div>
+            <h2 class="card-c-title">Latest requests</h2>
+            <p class="card-c-subtitle">The five most recent requests</p>
+        </div>
+        <a asp-page="@Model.ListPage">View all</a>
+    </div>
+    <div class="card-c-body">
+        @if (Model.Stats.Latest.Count == 0)
+        {
+            <div class="empty-state">
+                <i class="bi bi-inbox" aria-hidden="true"></i>
+                <p>There are no requests yet.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-c">
+                    <thead>
+                        <tr>
+                            <th scope="col">Request</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Priority</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-end">Created</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var request in Model.Stats.Latest)
+                        {
+                            <tr>
+                                <td>
+                                    <a class="req-title" asp-page="/Requests/Details" asp-route-id="@request.Id">@request.Title</a>
+                                    <div class="req-meta">@request.RefCode() · @request.Location</div>
+                                </td>
+                                <td>@((request.Category?.Name).OrDash())</td>
+                                <td><partial name="_PriorityBadge" model="request.Priority" /></td>
+                                <td><partial name="_StatusBadge" model="request.Status" /></td>
+                                <td class="text-end">@request.CreatedAt.ToTimeAgo()</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
 </div>
