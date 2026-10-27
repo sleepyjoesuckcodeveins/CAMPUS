@@ -1,5 +1,6 @@
 using CAMPUS.DOMAIN;
 using CAMPUS.DOMAIN.Entities;
+using CAMPUS.DOMAIN.Enums;
 
 namespace CAMPUS.BLL.Rules;
 

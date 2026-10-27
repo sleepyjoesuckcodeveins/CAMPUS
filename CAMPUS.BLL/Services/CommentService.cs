@@ -3,6 +3,7 @@ using CAMPUS.BLL.Interfaces;
 using CAMPUS.BLL.Rules;
 using CAMPUS.DOMAIN;
 using CAMPUS.DOMAIN.Entities;
+using CAMPUS.DOMAIN.Enums;
 using CAMPUS.DOMAIN.Repositories;
 
 namespace CAMPUS.BLL.Services;
