@@ -2,11 +2,9 @@ using Auth0.AspNetCore.Authentication;
 using CAMPUS.BLL;
 using CAMPUS.BLL.Interfaces;
 using CAMPUS.BLL.Services;
-using CAMPUS.DAL;
-<<<<<<< HEAD
 using CAMPUS.DAL.Repositories;
 using CAMPUS.DOMAIN.Repositories;
-=======
+using CAMPUS.DAL;
 using CAMPUS.DOMAIN.Interface;
 using CAMPUS.PL;
 using CAMPUS.PL.service;
@@ -69,6 +67,9 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IRequestService, RequestService>();         // Person 3
 builder.Services.AddScoped<IOverviewService, OverviewService>();       // Person 4
 builder.Services.AddScoped<IAssignmentService, AssignmentService>();   // Person 4
+
+builder.Services.AddScoped<ILookupRepository, LookupRepository>();
+builder.Services.AddScoped<ILookupService, LookupService>();
 
 var app = builder.Build();
 
