@@ -11,9 +11,6 @@ using CAMPUS.PL.service;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication.OpenIdConnect;
-using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -64,12 +61,14 @@ builder.Services.AddDbContext<CampusDbContext>(options =>
 
 // Repositories
 builder.Services.AddScoped<IServiceRequestRepository, ServiceRequestRepository>();
+builder.Services.AddScoped<ILookupRepository, LookupRepository>();          // Person 1
 
 // Services
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddScoped<IRequestService, RequestService>();         // Person 3
-builder.Services.AddScoped<IOverviewService, OverviewService>();       // Person 4
-builder.Services.AddScoped<IAssignmentService, AssignmentService>();   // Person 4
+builder.Services.AddScoped<ILookupService, LookupService>();                // Person 1
+builder.Services.AddScoped<IRequestService, RequestService>();              // Person 3
+builder.Services.AddScoped<IOverviewService, OverviewService>();            // Person 4
+builder.Services.AddScoped<IAssignmentService, AssignmentService>();        // Person 4
 
 var app = builder.Build();
 
