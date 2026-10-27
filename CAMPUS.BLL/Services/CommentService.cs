@@ -2,6 +2,7 @@ using CAMPUS.BLL.Common;
 using CAMPUS.BLL.Interfaces;
 using CAMPUS.BLL.Rules;
 using CAMPUS.DOMAIN;
+using CAMPUS.DOMAIN.Enums;
 using CAMPUS.DOMAIN.Entities;
 using CAMPUS.DOMAIN.Repositories;
 

@@ -1,5 +1,7 @@
-namespace CAMPUS.PL.Helpers;
 
+using System.Globalization;
+namespace CAMPUS.PL.Helpers;
+/*
 public static class DisplayExtensions
 {
     public static string OrDash(this string? value)
@@ -23,9 +25,11 @@ public static class DisplayExtensions
             return $"{(int)span.TotalHours}h ago";
         return $"{(int)span.TotalDays}d ago";
     }
-using System.Globalization;
+}
 
-namespace CAMPUS.PL.Helpers;
+using System.Globalization;*/
+
+
 
 /// <summary>Formats dates, names and empty values the same way on every page.</summary>
 public static class DisplayExtensions

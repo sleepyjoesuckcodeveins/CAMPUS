@@ -48,6 +48,7 @@ builder.Services.AddAuth0WebAppAuthentication(options =>
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();   // used by the e-mails (Person 6)
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 builder.Services.AddRazorPages();
