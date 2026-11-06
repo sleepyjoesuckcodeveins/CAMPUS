@@ -21,13 +21,16 @@ builder.Services.AddAuth0WebAppAuthentication(options =>
     options.Domain = builder.Configuration["Auth0:Domain"];
     options.ClientId = builder.Configuration["Auth0:ClientId"];
     options.ClientSecret = builder.Configuration["Auth0:ClientSecret"];
+    options.Scope = "openid profile email";                              // NEW
     options.OpenIdConnectEvents = new OpenIdConnectEvents
     {
         OnTokenValidated = async context =>
         {
             var principal = context.Principal!;
             var authId = principal.FindFirstValue(ClaimTypes.NameIdentifier)!;
-            var email = principal.FindFirstValue(ClaimTypes.Email) ?? "";
+            var email = principal.FindFirstValue(ClaimTypes.Email)        // CHANGED
+                     ?? principal.FindFirstValue("email")
+                     ?? "";
             var name = principal.FindFirstValue("name") ?? email;
 
             var service = context.HttpContext.RequestServices.GetRequiredService<UserService>();
@@ -48,7 +51,11 @@ builder.Services.AddAuth0WebAppAuthentication(options =>
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();   // used by the e-mails (Person 6)
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddScoped<ICommentRepository, CommentRepository>();   // Person 5
+builder.Services.AddScoped<ICommentService, CommentService>();         // Person 5
+builder.Services.AddScoped<IStatusService, StatusService>();           // Person 5
 
 builder.Services.AddRazorPages();
 
