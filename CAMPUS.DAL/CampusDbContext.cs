@@ -16,6 +16,7 @@ namespace CAMPUS.DAL
         public DbSet<Category> Categories => Set<Category>();
         public DbSet<Comment> Comments => Set<Comment>();
         public DbSet<NotificationLog> NotificationLogs => Set<NotificationLog>();
+        public DbSet<Image> Images => Set<Image>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -58,6 +59,19 @@ namespace CAMPUS.DAL
                 t.HasCheckConstraint("CK_ServiceRequests_Priority", "[Priority] BETWEEN 0 AND 3");
                 t.HasCheckConstraint("CK_ServiceRequests_ResolvedAt", "[Status] <> 2 OR [ResolvedAt] IS NOT NULL");
                 t.HasCheckConstraint("CK_ServiceRequests_AssignedAt", "[AssignedTeamId] IS NULL OR [AssignedAt] IS NOT NULL");
+            });
+            modelBuilder.Entity<Image>(e =>
+            {
+                e.HasOne(i => i.ServiceRequest)
+                    .WithMany(r => r.Images)
+                    .HasForeignKey(i => i.ServiceRequestId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                e.Property(i => i.FileName)
+                    .HasMaxLength(255);
+
+                e.Property(i => i.ContentType)
+                    .HasMaxLength(100);
             });
 
             modelBuilder.Entity<NotificationLog>().ToTable(t =>

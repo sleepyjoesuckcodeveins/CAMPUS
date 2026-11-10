@@ -56,7 +56,8 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<ICommentRepository, CommentRepository>();   // Person 5
 builder.Services.AddScoped<ICommentService, CommentService>();         // Person 5
 builder.Services.AddScoped<IStatusService, StatusService>();           // Person 5
-
+builder.Services.AddScoped<ImageDal>();
+builder.Services.AddScoped<UploadImage>();
 builder.Services.AddRazorPages();
 
 var connectionString = builder.Configuration.GetConnectionString("CampusDb");
