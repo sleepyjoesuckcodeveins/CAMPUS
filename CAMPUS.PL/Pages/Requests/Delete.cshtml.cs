@@ -3,12 +3,14 @@ using CAMPUS.BLL.Interfaces;
 using CAMPUS.DOMAIN.Entities;
 using CAMPUS.DOMAIN.Formatting;
 using CAMPUS.DOMAIN.Interface;
+using CAMPUS.DOMAIN.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace CAMPUS.PL.Pages.Requests;
 
 // Delete request: the reporter confirms before their request is removed (FR-04).
+[Authorize(Roles = Roles.Employee || Roles.Admin || Roles.Manager)]
 public class DeleteModel : PageModel
 {
     private readonly IRequestService _requests;

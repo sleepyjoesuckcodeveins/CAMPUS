@@ -2,12 +2,15 @@ using CAMPUS.BLL.Common;
 using CAMPUS.BLL.Interfaces;
 using CAMPUS.DOMAIN.Formatting;
 using CAMPUS.DOMAIN.Interface;
+using CAMPUS.DOMAIN.Enums;
 using CAMPUS.PL.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CAMPUS.PL.Pages.Requests;
 
 // New request: an employee reports an issue (FR-03).
+[Authorize(Roles = Roles.Employee || Roles.Admin || Roles.Manager)]
 public class CreateModel : RequestFormPageModel
 {
     private readonly IRequestService _requests;
