@@ -74,14 +74,9 @@ builder.Services.AddScoped<ILookupRepository, LookupRepository>();          // P
 
 // Services
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddScoped<ILookupService, LookupService>();                // Person 1
-builder.Services.AddScoped<IRequestService, RequestService>();              // Person 3
-builder.Services.AddScoped<IOverviewService, OverviewService>();            // Person 4
-builder.Services.AddScoped<IAssignmentService, AssignmentService>();        // Person 4
-builder.Services.AddScoped<IDashboardService, DashboardService>();          // Person 6
-
-// Notifications (Person 6)
-builder.Services.AddCampusNotifications(builder.Configuration);
+builder.Services.AddScoped<IRequestService, RequestService>();     // Person 3
+builder.Services.AddScoped<IOverviewService, OverviewService>();   // Person 4
+builder.Services.AddScoped<IAssignmentService, AssignmentService>();   // Person 4
 
 var app = builder.Build();
 
