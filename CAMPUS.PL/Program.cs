@@ -74,15 +74,16 @@ builder.Services.AddScoped<ILookupRepository, LookupRepository>();          // P
 
 // Services
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddScoped<ILookupService, LookupService>();                // Person 1
-builder.Services.AddScoped<IRequestService, RequestService>();              // Person 3
-builder.Services.AddScoped<IOverviewService, OverviewService>();            // Person 4
-builder.Services.AddScoped<IAssignmentService, AssignmentService>();        // Person 4
-builder.Services.AddScoped<IDashboardService, DashboardService>();          // Person 6
+builder.Services.AddScoped<ILookupService, LookupService>();             // Person 1
+builder.Services.AddScoped<IRequestService, RequestService>();           // Person 3
+builder.Services.AddScoped<IOverviewService, OverviewService>();         // Person 4
+builder.Services.AddScoped<IAssignmentService, AssignmentService>();     // Person 4
+builder.Services.AddScoped<IDashboardService, DashboardService>();       // Person 6
+builder.Services.AddCampusNotifications(builder.Configuration);          // Person 6: e-mails
 
-// Notifications (Person 6)
-builder.Services.AddCampusNotifications(builder.Configuration);
-
+// Categories (FR-10)
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

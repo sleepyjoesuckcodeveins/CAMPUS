@@ -56,4 +56,13 @@ public static class Messages
     public const string LatestEmpty = "There are no requests yet.";
     public const string DeleteConfirm = "Are you sure you want to delete this request? This can't be undone.";
     public const string AccessDenied = "You don't have permission to open this page.";
+
+    // Categories
+    public const string CategoryNameRequired = "Please enter a name for the category.";
+    public const string CategoryNameTooLong = "The category name can be at most 100 characters.";
+    public const string CategoryNameExists = "A category with this name already exists.";
+    public const string CategoryInUse = "This category is still used by requests, so it can't be deleted.";
+    public const string CategoryCreated = "The category was added.";
+    public const string CategoryUpdated = "The category was changed.";
+    public const string CategoryDeleted = "The category was deleted.";
 }
