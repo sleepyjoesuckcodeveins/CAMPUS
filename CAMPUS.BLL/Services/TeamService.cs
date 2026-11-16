@@ -12,6 +12,9 @@ namespace CAMPUS.BLL.Services
             _teamRepository = teamRepository;
         }
 
+        public Task<List<Team>> GetAllAsync() =>
+            _teamRepository.GetAllAsync();
+
         public async Task<Team> CreateTeamAsync(string name)
         {
             name = name?.Trim() ?? "";
