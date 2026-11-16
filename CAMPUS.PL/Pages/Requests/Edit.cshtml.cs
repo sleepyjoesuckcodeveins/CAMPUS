@@ -3,13 +3,14 @@ using CAMPUS.BLL.Interfaces;
 using CAMPUS.DOMAIN.Formatting;
 using CAMPUS.DOMAIN.Interface;
 using CAMPUS.PL.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using CAMPUS.DOMAIN.Enums;
 
 namespace CAMPUS.PL.Pages.Requests;
 
 // Edit request: the reporter changes their request while it's open and not assigned (FR-04).
-[Authorize(Roles = Roles.Employee || Roles.Admin || Roles.Manager)]
+[Authorize(Roles = nameof(Roles.Employee))]
 public class EditModel : RequestFormPageModel
 {
     private readonly IRequestService _requests;

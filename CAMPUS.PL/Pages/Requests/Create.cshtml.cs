@@ -6,11 +6,12 @@ using CAMPUS.DOMAIN.Enums;
 using CAMPUS.PL.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace CAMPUS.PL.Pages.Requests;
 
 // New request: an employee reports an issue (FR-03).
-[Authorize(Roles = Roles.Employee || Roles.Admin || Roles.Manager)]
+[Authorize(Roles = nameof(Roles.Employee))]
 public class CreateModel : RequestFormPageModel
 {
     private readonly IRequestService _requests;
