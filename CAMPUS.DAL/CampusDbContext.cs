@@ -16,7 +16,7 @@ namespace CAMPUS.DAL
         public DbSet<Category> Categories => Set<Category>();
         public DbSet<Comment> Comments => Set<Comment>();
         public DbSet<NotificationLog> NotificationLogs => Set<NotificationLog>();
-        public DbSet<Image> Images => Set<Image>();
+        public DbSet<ServiceRequestImage> ServiceRequestImages => Set<ServiceRequestImage>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -60,10 +60,10 @@ namespace CAMPUS.DAL
                 t.HasCheckConstraint("CK_ServiceRequests_ResolvedAt", "[Status] <> 2 OR [ResolvedAt] IS NOT NULL");
                 t.HasCheckConstraint("CK_ServiceRequests_AssignedAt", "[AssignedTeamId] IS NULL OR [AssignedAt] IS NOT NULL");
             });
-            modelBuilder.Entity<Image>(e =>
+            modelBuilder.Entity<ServiceRequestImage>(e =>
             {
                 e.HasOne(i => i.ServiceRequest)
-                    .WithMany(r => r.Images)
+                    .WithMany()
                     .HasForeignKey(i => i.ServiceRequestId)
                     .OnDelete(DeleteBehavior.Cascade);
 
@@ -85,6 +85,18 @@ namespace CAMPUS.DAL
             modelBuilder.Entity<ServiceRequest>().HasIndex(r => r.CreatedAt);
             modelBuilder.Entity<Comment>().HasIndex(c => new { c.ServiceRequestId, c.CreatedAt });
 
+            modelBuilder.Entity<ServiceRequestImage>(e =>
+            {
+                e.Property(i => i.FileName).HasMaxLength(255);
+                e.Property(i => i.ContentType).HasMaxLength(100);
+                e.HasOne(i => i.ServiceRequest)
+                    .WithMany()
+                    .HasForeignKey(i => i.ServiceRequestId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                e.HasIndex(i => i.ServiceRequestId);
+                e.ToTable(t => t.HasCheckConstraint("CK_ServiceRequestImages_ContentType",
+                    "[ContentType] IN ('image/jpeg', 'image/png')"));
+            });
 
             SeedData.Apply(modelBuilder);
         }

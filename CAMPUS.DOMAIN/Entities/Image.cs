@@ -1,4 +1,4 @@
-namespace CAMPUS.DAL.Entities
+namespace CAMPUS.DOMAIN.Entities
 {
     public class ServiceRequestImage
     {
