@@ -9,6 +9,7 @@ using CAMPUS.DOMAIN.Repositories;
 using CAMPUS.PL;
 using CAMPUS.PL.Registration;
 using CAMPUS.PL.service;
+using MailKit;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -56,7 +57,8 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<ICommentRepository, CommentRepository>();   // Person 5
 builder.Services.AddScoped<ICommentService, CommentService>();         // Person 5
 builder.Services.AddScoped<IStatusService, StatusService>();           // Person 5
-
+builder.Services.AddScoped<IServiceRequestImageRepository, ServiceRequestImageRepository>();
+builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddRazorPages();
 
 var connectionString = builder.Configuration.GetConnectionString("CampusDb");

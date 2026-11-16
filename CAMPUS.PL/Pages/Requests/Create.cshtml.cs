@@ -15,13 +15,18 @@ public class CreateModel : RequestFormPageModel
 {
     private readonly IRequestService _requests;
     private readonly ICurrentUserService _currentUser;
-
-    public CreateModel(IRequestService requests, ICurrentUserService currentUser, ILookupService lookups)
+    private readonly IImageService _images;
+    public CreateModel(IRequestService requests, ICurrentUserService currentUser, ILookupService lookups, IImageService images)
         : base(lookups)
     {
         _requests = requests;
         _currentUser = currentUser;
+        _images = images;
     }
+
+    // The photo from the form
+    [BindProperty]
+    public IFormFile? Photo { get; set; }
 
     // Shows the empty form with both dropdowns filled.
     public async Task OnGetAsync()
@@ -37,6 +42,18 @@ public class CreateModel : RequestFormPageModel
         {
             await LoadListsAsync();
             return Page();
+        }
+
+        // 1b. Check the photo before we save anything
+        if (Photo is not null)
+        {
+            var photoError = _images.Validate(Photo.ContentType, Photo.Length);
+            if (photoError is not null)
+            {
+                ModelState.AddModelError(nameof(Photo), photoError);
+                await LoadListsAsync();
+                return Page();
+            }
         }
 
         // 2. Who is logged in? Nobody: go to the login first.
@@ -61,6 +78,14 @@ public class CreateModel : RequestFormPageModel
                 ModelState.AddModelError(key, result.Error!);
                 await LoadListsAsync();
                 return Page();
+        }
+
+        // 3b. Save the photo with the new request
+        if (Photo is not null)
+        {
+            using var stream = new MemoryStream();
+            await Photo.CopyToAsync(stream);
+            await _images.UploadAsync(result.Value, Photo.FileName, Photo.ContentType, stream.ToArray());
         }
 
         // 4. Success: back to My requests with the REQ code

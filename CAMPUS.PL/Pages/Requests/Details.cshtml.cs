@@ -16,17 +16,20 @@ public class DetailsModel : PageModel
     private readonly ICommentService _comments;
     private readonly ICurrentUserService _currentUser;
     private readonly IStatusService _status;
+    private readonly IImageService _images;
 
     public DetailsModel(
         IRequestService requests,
         ICommentService comments,
         ICurrentUserService currentUser,
-        IStatusService status)
+        IStatusService status,
+        IImageService images)
     {
         _requests = requests;
         _comments = comments;
         _currentUser = currentUser;
         _status = status;
+        _images = images;
     }
 
     public ServiceRequest? Request { get; private set; }
@@ -36,6 +39,7 @@ public class DetailsModel : PageModel
     public List<RequestStatus> NextStatuses { get; private set; } = new();
 
     public List<Comment> Comments { get; private set; } = new();
+    public List<ServiceRequestImage> Images { get; private set; } = new();
 
     [BindProperty]
     [Display(Name = "Comment")]
@@ -81,6 +85,22 @@ public class DetailsModel : PageModel
         return RedirectToPage(new { id });
     }
 
+    // Sends one photo to the browser, used by the <img> tag.
+    // Uses the same access check as the page, so only people who may see the request can see its photos.
+    public async Task<IActionResult> OnGetImageAsync(int id, int imageId)
+    {
+        var actor = await _currentUser.GetUserAsync();
+        var view = await _requests.GetForViewAsync(id, actor);
+        if (!view.Succeeded)
+            return NotFound();
+
+        var image = await _images.GetAsync(imageId);
+        if (image is null || image.ServiceRequestId != id)
+            return NotFound();
+
+        return File(image.ImageData, image.ContentType);
+    }
+
     private async Task<IActionResult?> LoadAsync(int id, User actor)
     {
         var result = await _requests.GetForViewAsync(id, actor);
@@ -100,6 +120,8 @@ public class DetailsModel : PageModel
         var comments = await _comments.GetForRequestAsync(id, actor);
         if (comments.Succeeded && comments.Value is not null)
             Comments = comments.Value;
+
+        Images = await _images.GetForRequestAsync(id);
 
         return null;
     }

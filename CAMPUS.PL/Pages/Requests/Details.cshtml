@@ -63,6 +63,26 @@
                 </dl>
             </div>
         </div>
+
+        @if (Model.Images.Count > 0)
+        {
+            <div class="card-c mb-3">
+                <div class="card-c-header">
+                    <h2 class="card-c-title">Photos</h2>
+                </div>
+                <div class="card-c-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var img in Model.Images)
+                        {
+                            var url = Url.Page("/Requests/Details", "Image", new { id = r.Id, imageId = img.Id });
+                            <a href="@url" target="_blank">
+                                <img src="@url" alt="@img.FileName" class="img-thumbnail" style="max-width: 220px; max-height: 220px;" />
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
     </div>
 
     <div class="col-lg-5">
