@@ -1,7 +1,5 @@
-using CAMPUS.BLL.Interfaces;
 using CAMPUS.DOMAIN.Entities;
 using CAMPUS.DOMAIN.Enums;
-using CAMPUS.DOMAIN.Interface;
 using CAMPUS.DOMAIN.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,26 +11,19 @@ namespace CAMPUS.PL.Pages.Admin;
 public class TeamsModel : PageModel
 {
     private readonly ITeamService _teams;
-    private readonly IUserService _users;
-    private readonly ICurrentUserService _currentUser;
 
-    public TeamsModel(ITeamService teams, IUserService users, ICurrentUserService currentUser)
+    public TeamsModel(ITeamService teams)
     {
         _teams = teams;
-        _users = users;
-        _currentUser = currentUser;
     }
 
     public List<Team> Teams { get; private set; } = new();
     public List<User> Users { get; private set; } = new();
 
-    public async Task<IActionResult> OnGetAsync()
+    public async Task OnGetAsync()
     {
-        var actor = await _currentUser.GetUserAsync();
-        if (actor is null) return Challenge();
-
-        await LoadAsync(actor);
-        return Page();
+        Teams = await _teams.GetAllAsync();
+        Users = await _teams.GetSupportUsersAsync();
     }
 
     public async Task<IActionResult> OnPostCreateAsync(string name)
@@ -91,15 +82,5 @@ public class TeamsModel : PageModel
         else TempData["Error"] = "User is not in this team.";
 
         return RedirectToPage();
-    }
-
-    private async Task LoadAsync(User actor)
-    {
-        Teams = await _teams.GetAllAsync();
-        var result = await _users.GetAllAsync(actor);
-        Users = result.Value?
-            .Where(user => user.Role == Roles.SupportTeam)
-            .ToList()
-            ?? new List<User>();
     }
 }

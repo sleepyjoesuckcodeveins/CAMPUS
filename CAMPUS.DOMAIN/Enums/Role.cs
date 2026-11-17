@@ -7,8 +7,8 @@ namespace CAMPUS.DOMAIN.Enums
     public enum Roles
     {
         Employee = 0,
-        SupportTeam = 1,
-        FacilitiesManager = 2,
+        SupportTeam = 2,
+        FacilitiesManager = 1,
         Administrator = 3
     }
 }

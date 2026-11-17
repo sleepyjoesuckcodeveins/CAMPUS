@@ -45,5 +45,7 @@ namespace CAMPUS.BLL.Services
 
         public Task<bool> RemoveUserAsync(int teamId, int userId) =>
             _teamRepository.RemoveMemberAsync(teamId, userId);
+        public Task<List<User>> GetSupportUsersAsync() => _teamRepository.GetSupportUsersAsync();
     }
+
 }

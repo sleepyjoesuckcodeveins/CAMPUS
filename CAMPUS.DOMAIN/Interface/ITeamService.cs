@@ -13,5 +13,6 @@ namespace CAMPUS.DOMAIN.Interfaces
         Task<bool> DeleteTeamAsync(int teamId);
         Task<bool> AssignUserAsync(int teamId, int userId);
         Task<bool> RemoveUserAsync(int teamId, int userId);
+        Task<List<User>> GetSupportUsersAsync();
     }
 }

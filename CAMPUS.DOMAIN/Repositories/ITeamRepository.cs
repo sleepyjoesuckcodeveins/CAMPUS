@@ -12,4 +12,5 @@ public interface ITeamRepository
     Task<bool> DeleteAsync(int id);
     Task<bool> AddMemberAsync(int teamId, int userId);
     Task<bool> RemoveMemberAsync(int teamId, int userId);
+    Task<List<User>> GetSupportUsersAsync();
 }

@@ -79,11 +79,11 @@
                                         <input type="hidden" name="teamId" value="@team.Id" />
                                         <label for="user-@team.Id" class="visually-hidden">Assign user to @team.Name</label>
                                         <select id="user-@team.Id" name="userId" class="form-select form-select-sm" required>
-                                            <option value="">Assign support user...</option>
-                                            @foreach (var user in Model.Users.Where(u => u.Role == Roles.SupportTeam))
-                                            {
-                                                <option value="@user.Id">@user.Name (@user.Email)</option>
-                                            }
+                                          <option value="">Assign support user...</option>
+                                                @foreach (var user in Model.Users.Where(u => u.Role == Roles.SupportTeam && u.TeamId != team.Id))
+                                                {
+                                                    <option value="@user.Id">@user.Name (@(user.Team?.Name ?? "no team"))</option>
+                                                }
                                         </select>
                                         <button type="submit" class="btn btn-sm btn-campus-outline">Assign</button>
                                     </form>

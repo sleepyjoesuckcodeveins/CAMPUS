@@ -1,5 +1,6 @@
 using CAMPUS.DOMAIN.Entities;
 using CAMPUS.DOMAIN.Interfaces;
+using CAMPUS.DOMAIN.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace CAMPUS.DAL.Repositories;
@@ -69,4 +70,9 @@ public class TeamRepository(CampusDbContext db) : ITeamRepository
         await db.SaveChangesAsync();
         return true;
     }
+    public Task<List<User>> GetSupportUsersAsync() =>
+    db.Users.AsNoTracking()
+        .Where(u => u.Role == Roles.SupportTeam)
+        .OrderBy(u => u.Name)
+        .ToListAsync(); 
 }
