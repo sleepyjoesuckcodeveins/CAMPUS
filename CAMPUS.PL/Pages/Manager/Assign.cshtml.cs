@@ -2,8 +2,10 @@ using System.ComponentModel.DataAnnotations;
 using CAMPUS.BLL.Common;
 using CAMPUS.BLL.Interfaces;
 using CAMPUS.DOMAIN.Entities;
+using CAMPUS.DOMAIN.Enums;
 using CAMPUS.DOMAIN.Formatting;
 using CAMPUS.DOMAIN.Interface;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -11,7 +13,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace CAMPUS.PL.Pages.Manager;
 
 // Assign request: the manager chooses the support team for a request (FR-06).
-//[Authorize(Roles = Roles.Admin || Roles.Manager)]
+[Authorize(Roles = nameof(Roles.FacilitiesManager) + "," + nameof(Roles.Administrator))]
 public class AssignModel : PageModel
 {
     private readonly IRequestService _requests;
@@ -32,7 +34,7 @@ public class AssignModel : PageModel
     }
 
     // The request shown in the left card.
-    public ServiceRequest? Request { get; private set; }
+    public new ServiceRequest? Request { get; private set; }
 
     // The chosen team. Nullable, so an empty dropdown gives our own message.
     [BindProperty]
