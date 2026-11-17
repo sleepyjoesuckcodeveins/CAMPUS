@@ -6,7 +6,7 @@ using CAMPUS.DOMAIN.Repositories;
 
 namespace CAMPUS.BLL.Services;
 
-/// <summary>Builds the homepage numbers: own requests for employees, the team's for support, everything for managers and administrators.</summary>
+/// <summary>Builds the homepage numbers and charts: own requests for employees, the team's for support, everything for managers and administrators.</summary>
 public class DashboardService : IDashboardService
 {
     private const int LatestCount = 5;
@@ -40,7 +40,9 @@ public class DashboardService : IDashboardService
         return new DashboardStats
         {
             Counts = await _requests.CountAsync(reporterId, teamId),
-            Latest = await _requests.GetLatestAsync(LatestCount, reporterId, teamId)
+            Latest = await _requests.GetLatestAsync(LatestCount, reporterId, teamId),
+            ByCampus = await _requests.CountByCampusAsync(reporterId, teamId),
+            ByCategory = await _requests.CountByCategoryAsync(reporterId, teamId)
         };
     }
 }

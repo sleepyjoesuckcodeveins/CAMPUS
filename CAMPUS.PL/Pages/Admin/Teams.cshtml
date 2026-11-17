@@ -1,0 +1,151 @@
+@page
+@using CAMPUS.DOMAIN.Enums
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = nameof(Roles.Administrator))]
+@model CAMPUS.PL.Pages.Admin.TeamsModel
+
+@{
+    ViewData["Title"] = "Teams";
+}
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Administration</span>
+        <h1 class="page-title">Teams</h1>
+        <p class="page-subtitle">Create and manage the support teams used to handle requests.</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card-c">
+            <div class="card-c-header">
+                <div>
+                    <h2 class="card-c-title">Create team</h2>
+                    <p class="card-c-subtitle">Add a new support team.</p>
+                </div>
+                <i class="bi bi-plus-circle fs-4 text-muted" aria-hidden="true"></i>
+            </div>
+            <div class="card-c-body">
+                <form method="post" asp-page-handler="Create">
+                    <div class="mb-3">
+                        <label for="team-name" class="form-label">Team name</label>
+                        <input id="team-name" name="name" class="form-control" maxlength="100" required placeholder="For example: Electrical" />
+                    </div>
+                    <button type="submit" class="btn btn-campus">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i> Create team
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card-c">
+            <div class="card-c-header">
+                <div>
+                    <h2 class="card-c-title">Support teams</h2>
+                    <p class="card-c-subtitle">@Model.Teams.Count team@(Model.Teams.Count == 1 ? "" : "s") registered.</p>
+                </div>
+                <i class="bi bi-diagram-3 fs-4 text-muted" aria-hidden="true"></i>
+            </div>
+
+            @if (Model.Teams.Count == 0)
+            {
+                <div class="card-c-body">
+                    <div class="empty-state">
+                        <i class="bi bi-people" aria-hidden="true"></i>
+                        <p>No teams have been created yet.</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="list-group list-group-flush">
+                    @foreach (var team in Model.Teams)
+                    {
+                        <div class="list-group-item px-4 py-3">
+                            <div class="d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">
+                                <div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-people text-muted" aria-hidden="true"></i>
+                                        <strong>@team.Name</strong>
+                                    </div>
+                                    <small class="text-muted">
+                                        @team.Members.Count member@(team.Members.Count == 1 ? "" : "s")
+                                    </small>
+
+                                    <form method="post" asp-page-handler="AssignUser" class="mt-3 d-flex gap-2">
+                                        <input type="hidden" name="teamId" value="@team.Id" />
+                                        <label for="user-@team.Id" class="visually-hidden">Assign user to @team.Name</label>
+                                        <select id="user-@team.Id" name="userId" class="form-select form-select-sm" required>
+                                          <option value="">Assign support user...</option>
+                                                @foreach (var user in Model.Users.Where(u => u.Role == Roles.SupportTeam && u.TeamId != team.Id))
+                                                {
+                                                    <option value="@user.Id">@user.Name (@(user.Team?.Name ?? "no team"))</option>
+                                                }
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-campus-outline">Assign</button>
+                                    </form>
+                                </div>
+
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-sm btn-campus-outline" data-bs-toggle="modal" data-bs-target="#renameTeam-@team.Id">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> Rename
+                                    </button>
+                                    <form method="post" asp-page-handler="Delete" onsubmit="return confirm('Delete this team?');">
+                                        <input type="hidden" name="id" value="@team.Id" />
+                                        <button type="submit" class="btn btn-sm btn-campus-outline">
+                                            <i class="bi bi-trash" aria-hidden="true"></i> Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            @if (team.Members.Count > 0)
+                            {
+                                <div class="mt-3 pt-3 border-top">
+                                    <div class="small text-muted mb-2">Team members</div>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        @foreach (var member in team.Members)
+                                        {
+                                            <form method="post" asp-page-handler="RemoveUser" class="d-inline-flex">
+                                                <input type="hidden" name="teamId" value="@team.Id" />
+                                                <input type="hidden" name="userId" value="@member.Id" />
+                                                <button type="submit" class="badge text-bg-light border text-dark" title="Remove @member.Name from @team.Name">
+                                                    @member.Name <span aria-hidden="true">&times;</span>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="modal fade" id="renameTeam-@team.Id" tabindex="-1" aria-labelledby="renameTeamLabel-@team.Id" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <form method="post" asp-page-handler="Rename">
+                                        <div class="modal-header">
+                                            <h2 class="modal-title fs-5" id="renameTeamLabel-@team.Id">Rename team</h2>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <input type="hidden" name="id" value="@team.Id" />
+                                            <label for="team-name-@team.Id" class="form-label">Team name</label>
+                                            <input id="team-name-@team.Id" name="name" value="@team.Name" class="form-control" maxlength="100" required />
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-campus-link" data-bs-dismiss="modal">Cancel</button>
+                                            <button type="submit" class="btn btn-campus">Save changes</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

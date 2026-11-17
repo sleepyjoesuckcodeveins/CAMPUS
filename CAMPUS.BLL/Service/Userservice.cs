@@ -32,5 +32,6 @@ namespace CAMPUS.BLL
 
         public Task<User?> GetByAuthIdAsync(string authId) =>
         _userDal.GetUserByAuthIdAsync(authId);
+
     }
 }

@@ -5,6 +5,7 @@ using CAMPUS.BLL.Services;
 using CAMPUS.DAL;
 using CAMPUS.DAL.Repositories;
 using CAMPUS.DOMAIN.Interface;
+using CAMPUS.DOMAIN.Interfaces;
 using CAMPUS.DOMAIN.Repositories;
 using CAMPUS.PL;
 using CAMPUS.PL.Registration;
@@ -59,6 +60,8 @@ builder.Services.AddScoped<ICommentService, CommentService>();         // Person
 builder.Services.AddScoped<IStatusService, StatusService>();           // Person 5
 builder.Services.AddScoped<IServiceRequestImageRepository, ServiceRequestImageRepository>();
 builder.Services.AddScoped<IImageService, ImageService>();
+builder.Services.AddScoped<ITeamRepository, TeamRepository>();
+builder.Services.AddScoped<ITeamService, TeamService>();           // Nathan Chin
 builder.Services.AddRazorPages();
 
 var connectionString = builder.Configuration.GetConnectionString("CampusDb");

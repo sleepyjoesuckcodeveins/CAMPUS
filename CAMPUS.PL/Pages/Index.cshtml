@@ -74,6 +74,57 @@
     </div>
 </div>
 
+@{
+    var total = Model.Stats.Counts.Open + Model.Stats.Counts.InProgress + Model.Stats.Counts.Resolved;
+}
+@if (total > 0)
+{
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-lg-4">
+            <div class="card-c h-100">
+                <div class="card-c-header">
+                    <div>
+                        <h2 class="card-c-title">Requests per status</h2>
+                        <p class="card-c-subtitle">Open, in progress and resolved</p>
+                    </div>
+                </div>
+                <div class="card-c-body chart-box">
+                    <canvas id="chart-status" role="img" aria-label="Requests per status: @Model.Stats.Counts.Open open, @Model.Stats.Counts.InProgress in progress, @Model.Stats.Counts.Resolved resolved"
+                            data-labels='@Html.Raw(Model.StatusLabelsJson)' data-values='@Html.Raw(Model.StatusValuesJson)'></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="card-c h-100">
+                <div class="card-c-header">
+                    <div>
+                        <h2 class="card-c-title">Requests per campus</h2>
+                        <p class="card-c-subtitle">Which campus has the most requests</p>
+                    </div>
+                </div>
+                <div class="card-c-body chart-box">
+                    <canvas id="chart-campus" role="img" aria-label="Requests per campus: @Model.CampusSummary"
+                            data-labels='@Html.Raw(Model.CampusLabelsJson)' data-values='@Html.Raw(Model.CampusValuesJson)'></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="card-c h-100">
+                <div class="card-c-header">
+                    <div>
+                        <h2 class="card-c-title">Requests per category</h2>
+                        <p class="card-c-subtitle">Which problems come back most</p>
+                    </div>
+                </div>
+                <div class="card-c-body chart-box">
+                    <canvas id="chart-category" role="img" aria-label="Requests per category: @Model.CategorySummary"
+                            data-labels='@Html.Raw(Model.CategoryLabelsJson)' data-values='@Html.Raw(Model.CategoryValuesJson)'></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
 <div class="card-c">
     <div class="card-c-header">
         <div>
@@ -123,3 +174,8 @@
         }
     </div>
 </div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="~/js/dashboard-charts.js" asp-append-version="true"></script>
+}

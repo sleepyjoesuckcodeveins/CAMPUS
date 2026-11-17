@@ -1,3 +1,39 @@
+<<<<<<< HEAD
+=======
+@using CAMPUS.DOMAIN.Enums
+@using CAMPUS.DOMAIN.Formatting
+@using CAMPUS.DOMAIN.Interface
+@using CAMPUS.PL.Helpers
+@inject ICurrentUserService CurrentUser
+@{
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? string.Empty;
+    var user = await CurrentUser.GetUserAsync();
+
+    var menu = new List<(string Page, string Text, string Icon)>();
+    if (user is not null)
+    {
+        menu.Add(("/Index", "Home", "bi-grid"));
+        switch (user.Role)
+        {
+            case Roles.Employee:
+                menu.Add(("/Requests/Create", "New request", "bi-plus-lg"));
+                menu.Add(("/Requests/Mine", "My requests", "bi-inbox"));
+                break;
+            case Roles.FacilitiesManager:
+                menu.Add(("/Manager/AllRequests", "All requests", "bi-card-list"));
+                break;
+            case Roles.SupportTeam:
+                menu.Add(("/Support/Assigned", "Assigned to me", "bi-person-workspace"));
+                break;
+            case Roles.Administrator:
+                menu.Add(("/Manager/AllRequests", "All requests", "bi-card-list"));
+                menu.Add(("/Admin/Teams", "Teams", "bi-diagram-3"));
+                menu.Add(("/Admin/Categories", "Categories", "bi-tags"));
+                break;
+        }
+    }
+}
+>>>>>>> 28dd7596c4738f38f72b967b96f5c81eb4562699
 <!DOCTYPE html>
 <html lang="en">
 <head>
