@@ -6,6 +6,7 @@ using CAMPUS.DOMAIN.Enums;
 using CAMPUS.PL.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace CAMPUS.PL.Pages.Requests;
 

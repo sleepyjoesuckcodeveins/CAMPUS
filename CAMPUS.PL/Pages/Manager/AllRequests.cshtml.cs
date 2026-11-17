@@ -6,11 +6,12 @@ using CAMPUS.DOMAIN.Interface;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Authorization;
 
 namespace CAMPUS.PL.Pages.Manager;
 
 // All requests: managers and administrators see every request, with filters (FR-05).
-//[Authorize(Roles = Roles.Admin || Roles.Manager)]
+[Authorize(Roles = nameof(Roles.FacilitiesManager) + "," + nameof(Roles.Administrator))]
 public class AllRequestsModel : PageModel
 {
     private readonly IOverviewService _overview;
