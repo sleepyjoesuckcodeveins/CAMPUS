@@ -71,9 +71,9 @@
                         @foreach (var item in menu)
                         {
                             var isActive = string.Equals(
-                            currentPage,
-                            item.Page,
-                            StringComparison.OrdinalIgnoreCase);
+                                currentPage,
+                                item.Page,
+                                StringComparison.OrdinalIgnoreCase);
 
                             <li>
                                 <a class="menu-link @(isActive ? "active" : "")"
