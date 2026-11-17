@@ -1,0 +1,89 @@
+@page
+@model CAMPUS.PL.Pages.Requests.PrioritiesModel
+@using CAMPUS.DOMAIN.Enums
+
+@{
+    ViewData["Title"] = "Request priorities";
+}
+
+<h1>Request priorities</h1>
+
+<p class="text-muted">
+    Set or change the priority of service requests.
+</p>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success" role="alert">
+        @successMessage
+    </div>
+}
+
+@if (Model.Requests.Count == 0)
+{
+    <div class="alert alert-info" role="alert">
+        No service requests are available.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Request</th>
+                    <th>Category</th>
+                    <th>Campus</th>
+                    <th>Reporter</th>
+                    <th>Current priority</th>
+                    <th>Change priority</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var request in Model.Requests)
+                {
+                    <tr>
+                        <td>
+                            <strong>#@request.Id</strong><br />
+                            @request.Title
+                        </td>
+                        <td>@request.Category?.Name</td>
+                        <td>@request.Campus?.Name</td>
+                        <td>@request.Reporter?.Name</td>
+                        <td>
+                            <span class="badge
+                                @(request.Priority switch
+                                {
+                                    Priority.Low => "text-bg-secondary",
+                                    Priority.Medium => "text-bg-primary",
+                                    Priority.High => "text-bg-warning",
+                                    Priority.Urgent => "text-bg-danger",
+                                    _ => "text-bg-secondary"
+                                })">
+                                @request.Priority
+                            </span>
+                        </td>
+                        <td>
+                            <form method="post" class="d-flex gap-2">
+                                <input type="hidden" name="id" value="@request.Id" />
+
+                                <select name="priority" class="form-select" aria-label="Priority">
+                                    @foreach (var priority in Enum.GetValues<Priority>())
+                                    {
+                                        <option value="@priority" selected="@(request.Priority == priority)">
+                                            @priority
+                                        </option>
+                                    }
+                                </select>
+
+                                <button type="submit" class="btn btn-primary">
+                                    Save
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
