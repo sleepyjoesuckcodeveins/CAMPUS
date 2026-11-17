@@ -4,7 +4,7 @@ using CAMPUS.BLL.Interfaces;
 using CAMPUS.DOMAIN.Entities;
 using CAMPUS.DOMAIN.Enums;
 using CAMPUS.DOMAIN.Formatting;
-using CAMPUS.PL.Auth;
+using CAMPUS.DOMAIN.Interface;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
