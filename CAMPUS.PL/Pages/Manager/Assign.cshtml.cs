@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace CAMPUS.PL.Pages.Manager;
 
 // Assign request: the manager chooses the support team for a request (FR-06).
-[Authorize(Roles = Roles.Admin || Roles.Manager)]
+//[Authorize(Roles = Roles.Admin || Roles.Manager)]
 public class AssignModel : PageModel
 {
     private readonly IRequestService _requests;

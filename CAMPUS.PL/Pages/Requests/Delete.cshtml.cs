@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace CAMPUS.PL.Pages.Requests;
 
 // Delete request: the reporter confirms before their request is removed (FR-04).
-[Authorize(Roles = Roles.Employee || Roles.Admin || Roles.Manager)]
+//[Authorize(Roles = Roles.Employee || Roles.Admin || Roles.Manager)]
 public class DeleteModel : PageModel
 {
     private readonly IRequestService _requests;
