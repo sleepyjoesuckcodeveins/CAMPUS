@@ -1,36 +1,3 @@
-@using CAMPUS.DOMAIN.Enums
-@using CAMPUS.DOMAIN.Formatting
-@using CAMPUS.DOMAIN.Interface
-@using CAMPUS.PL.Helpers
-@inject ICurrentUserService CurrentUser
-@{
-    var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? string.Empty;
-    var user = await CurrentUser.GetUserAsync();
-
-    var menu = new List<(string Page, string Text, string Icon)>();
-    if (user is not null)
-    {
-        menu.Add(("/Index", "Home", "bi-grid"));
-        switch (user.Role)
-        {
-            case Roles.Employee:
-                menu.Add(("/Requests/Create", "New request", "bi-plus-lg"));
-                menu.Add(("/Requests/Mine", "My requests", "bi-inbox"));
-                break;
-            case Roles.FacilitiesManager:
-                menu.Add(("/Manager/AllRequests", "All requests", "bi-card-list"));
-                break;
-            case Roles.SupportTeam:
-                menu.Add(("/Support/Assigned", "Assigned to me", "bi-person-workspace"));
-                break;
-            case Roles.Administrator:
-                menu.Add(("/Manager/AllRequests", "All requests", "bi-card-list"));
-                menu.Add(("/Admin/Users", "Teams and users", "bi-people"));
-                menu.Add(("/Admin/Categories", "Categories", "bi-tags"));
-                break;
-        }
-    }
-}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -47,77 +14,29 @@
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
 
-    <div class="app-shell">
-        <aside class="sidebar">
-            <a class="brand" asp-page="/Index">
-                <span class="brand-mark" aria-hidden="true">C</span>
-                <span>
-                    <span class="brand-name d-block">CAMPUS</span>
-                    <span class="brand-sub d-block">Facilities workspace</span>
-                </span>
-            </a>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-page="/Login">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-page="/Logout">Logout</a>
+                        </li>
 
-            @if (user is not null)
-            {
-                <nav aria-label="Main menu" class="flex-grow-1">
-                    <div class="menu-label">Workspace</div>
-                    <ul class="menu">
-                        @foreach (var item in menu)
-                        {
-                            var isActive = string.Equals(currentPage, item.Page, StringComparison.OrdinalIgnoreCase);
-                            <li>
-                                <a class="menu-link @(isActive ? "active" : "")" asp-page="@item.Page"
-                                   aria-current="@(isActive ? "page" : null)">
-                                    <i class="bi @item.Icon" aria-hidden="true"></i>@item.Text
-                                </a>
-                            </li>
-                        }
                     </ul>
-                </nav>
-
-                <div>
-                    <div class="user-card">
-                        <span class="avatar" aria-hidden="true">@user.Name.Initials()</span>
-                        <div class="min-w-0">
-                            <div class="user-name">@user.Name</div>
-                            <div class="user-role">@RequestFormatting.RoleLabel(user.Role)</div>
-                        </div>
-                        <a class="icon-button ms-auto" asp-page="/Logout" title="Log out" aria-label="Log out">
-                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-                        </a>
-                    </div>
                 </div>
-            }
-        </aside>
-
-        <div class="main-area">
-            <header class="topbar">
-                @if (user?.Role == Roles.Employee)
-                {
-                    <a class="btn btn-campus" asp-page="/Requests/Create">
-                        <i class="bi bi-plus-lg" aria-hidden="true"></i>New request
-                    </a>
-                }
-            </header>
-
-            <main id="main-content" class="content" tabindex="-1">
-                @if (TempData["Success"] is string success)
-                {
-                    <div class="flash flash-success" role="status">
-                        <i class="bi bi-check-circle" aria-hidden="true"></i>@success
-                    </div>
-                }
-                @if (TempData["Error"] is string error)
-                {
-                    <div class="flash flash-error" role="alert">
-                        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>@error
-                    </div>
-                }
-
-                @RenderBody()
-            </main>
-        </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
     </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - CAMPUS - <a asp-area="" asp-page="/Privacy">Privacy</a>
+        </div>
+    </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
