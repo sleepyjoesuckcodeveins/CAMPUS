@@ -11,7 +11,8 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace CAMPUS.PL.Pages.Requests;
 
-// Delete request: the reporter confirms before their request is removed (FR-04).
+// Delete request: a facilities manager or administrator confirms before a request is removed.
+// Employees can't delete requests.
 //[Authorize(Roles = Roles.Employee || Roles.Admin || Roles.Manager)]
 public class DeleteModel : PageModel
 {
@@ -27,7 +28,7 @@ public class DeleteModel : PageModel
     // The request shown on the confirmation card.
     public ServiceRequest? Request { get; private set; }
 
-    // Shows the confirmation, if the reporter may still delete the request.
+    // Shows the confirmation, if the actor may delete requests.
     public async Task<IActionResult> OnGetAsync(int id)
     {
         var actor = await _currentUser.GetUserAsync();
@@ -45,10 +46,7 @@ public class DeleteModel : PageModel
         }
 
         if (!_requests.GetPermissions(result.Value!, actor).CanDelete)
-        {
-            TempData["Error"] = Messages.RequestLocked;
-            return RedirectToPage("/Requests/Details", new { id });
-        }
+            return RedirectToPage("/Account/AccessDenied");
 
         Request = result.Value;
         return Page();
@@ -71,13 +69,9 @@ public class DeleteModel : PageModel
                 TempData["Error"] = result.Error;
                 return RedirectToPage("/Index");
 
-            case ResultKind.Invalid:
-                // For example RequestLocked: it was assigned in the meantime.
-                TempData["Error"] = result.Error;
-                return RedirectToPage("/Requests/Details", new { id });
         }
 
         TempData["Success"] = string.Format(Messages.RequestDeleted, id.ToRefCode());
-        return RedirectToPage("/Requests/Mine");
+        return RedirectToPage("/Manager/AllRequests");
     }
 }

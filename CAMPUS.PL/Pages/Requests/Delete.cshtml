@@ -24,9 +24,9 @@
     <div class="card-c-body">
         <dl class="detail-list">
             <dt>Category</dt>
-            <dd>@r.Category?.Name.OrDash()</dd>
+            <dd>@((r.Category?.Name).OrDash())</dd>
             <dt>Campus</dt>
-            <dd>@r.Campus?.Name.OrDash()</dd>
+            <dd>@((r.Campus?.Name).OrDash())</dd>
             <dt>Location</dt>
             <dd>@r.Location.OrDash()</dd>
             <dt>Created</dt>

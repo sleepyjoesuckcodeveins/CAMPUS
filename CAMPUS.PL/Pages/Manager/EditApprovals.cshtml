@@ -1,0 +1,104 @@
+﻿@page
+@using CAMPUS.BLL.Common
+@using CAMPUS.DOMAIN.Formatting
+@using CAMPUS.PL.Helpers
+@model CAMPUS.PL.Pages.Manager.EditApprovalsModel
+@{
+    ViewData["Title"] = "Edit approvals";
+}
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Facilities</span>
+        <h1 class="page-title">Edit approvals</h1>
+        <p class="page-subtitle">Changes employees want to make to their requests. Nothing changes until you approve.</p>
+    </div>
+</div>
+
+@if (Model.Edits.Count == 0)
+{
+    <div class="card-c">
+        <div class="empty-state">
+            <i class="bi bi-check2-square" aria-hidden="true"></i>
+            <p>@Messages.EditsEmpty</p>
+        </div>
+    </div>
+}
+else
+{
+    foreach (var e in Model.Edits)
+    {
+        var r = e.ServiceRequest!;
+        var rows = new List<(string Field, string Current, string Proposed)>
+        {
+            ("Title", r.Title, e.Title),
+            ("Category", (r.Category?.Name).OrDash(), (e.Category?.Name).OrDash()),
+            ("Campus", (r.Campus?.Name).OrDash(), (e.Campus?.Name).OrDash()),
+            ("Location", r.Location.OrDash(), e.Location.OrDash()),
+            ("Priority", r.Priority.ToLabel(), e.Priority.ToLabel()),
+            ("Description", r.Description, e.Description)
+        };
+
+        <div class="card-c mb-3">
+            <div class="card-c-header">
+                <h2 class="card-c-title">
+                    <a asp-page="/Requests/Details" asp-route-id="@r.Id" class="req-title">@r.Title</a>
+                </h2>
+                <p class="card-c-subtitle">
+                    @r.RefCode() · proposed by @((e.ProposedBy?.Name).OrDash()) · @e.ProposedAt.ToTimeAgo()
+                </p>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table-c">
+                    <caption class="visually-hidden">Current and proposed values of @r.RefCode()</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Field</th>
+                            <th scope="col">Current</th>
+                            <th scope="col">Proposed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in rows)
+                        {
+                            var changed = row.Current != row.Proposed;
+                            <tr>
+                                <th scope="row">@row.Field</th>
+                                <td>@row.Current</td>
+                                <td>
+                                    @if (changed)
+                                    {
+                                        <strong>@row.Proposed</strong>
+                                        <span class="visually-hidden">(changed)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No change</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card-c-body d-flex gap-2">
+                <form method="post" asp-page-handler="Approve">
+                    <input type="hidden" name="editId" value="@e.Id" />
+                    <input type="hidden" name="requestId" value="@r.Id" />
+                    <button type="submit" class="btn btn-campus">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i> Approve
+                    </button>
+                </form>
+                <form method="post" asp-page-handler="Reject">
+                    <input type="hidden" name="editId" value="@e.Id" />
+                    <input type="hidden" name="requestId" value="@r.Id" />
+                    <button type="submit" class="btn btn-campus-outline">
+                        <i class="bi bi-x-lg" aria-hidden="true"></i> Reject
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+}

@@ -14,7 +14,5 @@ public interface IRequestService
 
     RequestPermissions GetPermissions(ServiceRequest request, User actor);
 
-    Task<ServiceResult> UpdateAsync(int id, RequestInput input, User actor);
-
     Task<ServiceResult> DeleteAsync(int id, User actor);
 }

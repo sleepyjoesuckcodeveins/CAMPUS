@@ -23,6 +23,18 @@ public static class AccessRules
         return actor.Role == Roles.FacilitiesManager || actor.Role == Roles.Administrator;
     }
 
+    // Employees can't delete their requests; only facilities managers and administrators can.
+    public static bool CanDelete(User actor)
+    {
+        return actor.Role == Roles.FacilitiesManager || actor.Role == Roles.Administrator;
+    }
+
+    // Approving or rejecting the changes an employee proposed for their request.
+    public static bool CanApproveEdits(User actor)
+    {
+        return actor.Role == Roles.FacilitiesManager || actor.Role == Roles.Administrator;
+    }
+
     public static bool CanView(ServiceRequest request, User actor)
     {
         if (CanSeeAll(actor))

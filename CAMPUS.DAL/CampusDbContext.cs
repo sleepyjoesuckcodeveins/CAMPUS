@@ -17,6 +17,7 @@ namespace CAMPUS.DAL
         public DbSet<Comment> Comments => Set<Comment>();
         public DbSet<NotificationLog> NotificationLogs => Set<NotificationLog>();
         public DbSet<ServiceRequestImage> ServiceRequestImages => Set<ServiceRequestImage>();
+        public DbSet<RequestEdit> RequestEdits => Set<RequestEdit>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -96,6 +97,31 @@ namespace CAMPUS.DAL
                 e.HasIndex(i => i.ServiceRequestId);
                 e.ToTable(t => t.HasCheckConstraint("CK_ServiceRequestImages_ContentType",
                     "[ContentType] IN ('image/jpeg', 'image/png')"));
+            });
+
+            // Changes an employee proposed, waiting for the facilities manager's approval.
+            modelBuilder.Entity<RequestEdit>(e =>
+            {
+                // Deleting a request (or an unused category or campus) also deletes its proposed changes.
+                e.HasOne(x => x.ServiceRequest).WithMany().HasForeignKey(x => x.ServiceRequestId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(x => x.Category).WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(x => x.Campus).WithMany().HasForeignKey(x => x.CampusId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(x => x.ProposedBy).WithMany().HasForeignKey(x => x.ProposedById).OnDelete(DeleteBehavior.Restrict);
+                e.HasOne(x => x.ReviewedBy).WithMany().HasForeignKey(x => x.ReviewedById).OnDelete(DeleteBehavior.Restrict);
+
+                e.Property(x => x.Title).HasMaxLength(100);
+                e.Property(x => x.Location).HasMaxLength(100);
+                e.Property(x => x.Description).HasMaxLength(1000);
+
+                // At most one pending edit per request, enforced by the database itself (NFR-06).
+                e.HasIndex(x => x.ServiceRequestId).IsUnique().HasFilter("[Status] = 0");
+
+                e.ToTable(t =>
+                {
+                    t.HasCheckConstraint("CK_RequestEdits_Status", "[Status] BETWEEN 0 AND 2");
+                    t.HasCheckConstraint("CK_RequestEdits_Priority", "[Priority] BETWEEN 0 AND 3");
+                    t.HasCheckConstraint("CK_RequestEdits_Reviewed", "[Status] = 0 OR [ReviewedAt] IS NOT NULL");
+                });
             });
 
             SeedData.Apply(modelBuilder);

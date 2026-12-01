@@ -24,7 +24,7 @@ public static class Messages
     public const string CampusNotFound = "Choose a campus from the list.";
     public const string TeamNotFound = "Choose a team from the list.";
 
-    public const string RequestLocked = "You can only change or delete a request while it's open and not assigned yet.";
+    public const string RequestLocked = "You can only change a request while it's open and not assigned yet.";
     public const string RequestAlreadyResolved = "This request is resolved and can't be changed anymore.";
     public const string AlreadyAssigned = "This request is already assigned to this team.";
     public const string SameStatus = "The request already has this status.";
@@ -36,7 +36,7 @@ public static class Messages
 
     public const string RequestUpdated = "Your changes have been saved.";
 
-    public const string RequestDeleted = "Your request {0} has been deleted.";
+    public const string RequestDeleted = "{0} has been deleted.";
 
     public const string RequestAssigned = "{0} has been assigned to the {1} team.";
 
@@ -65,4 +65,14 @@ public static class Messages
     public const string CategoryCreated = "The category was added.";
     public const string CategoryUpdated = "The category was changed.";
     public const string CategoryDeleted = "The category was deleted.";
+
+    // Editing with the facilities manager's permission
+    public const string EditSentForApproval = "Your changes were sent to the facilities manager for approval.";
+    public const string EditAlreadyPending = "Your earlier changes are still waiting for approval. You can edit again after the facilities manager has handled them.";
+    public const string EditPending = "Changes to this request are waiting for the facilities manager's approval.";
+    public const string EditNotFound = "These changes don't exist or have already been handled.";
+    public const string EditCannotBeApplied = "This request has been assigned or started in the meantime, so these changes can't be applied anymore. Reject them instead.";
+    public const string EditApproved = "The changes to {0} have been approved.";
+    public const string EditRejected = "The changes to {0} have been rejected.";
+    public const string EditsEmpty = "There are no changes waiting for approval.";
 }

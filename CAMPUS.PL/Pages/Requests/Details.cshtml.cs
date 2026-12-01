@@ -17,19 +17,22 @@ public class DetailsModel : PageModel
     private readonly ICurrentUserService _currentUser;
     private readonly IStatusService _status;
     private readonly IImageService _images;
+    private readonly IEditApprovalService _approvals;
 
     public DetailsModel(
         IRequestService requests,
         ICommentService comments,
         ICurrentUserService currentUser,
         IStatusService status,
-        IImageService images)
+        IImageService images,
+        IEditApprovalService approvals)
     {
         _requests = requests;
         _comments = comments;
         _currentUser = currentUser;
         _status = status;
         _images = images;
+        _approvals = approvals;
     }
 
     public ServiceRequest? Request { get; private set; }
@@ -41,6 +44,9 @@ public class DetailsModel : PageModel
     public List<Comment> Comments { get; private set; } = new();
     public List<ServiceRequestImage> Images { get; private set; } = new();
 
+    // True when the reporter's changes are waiting for the facilities manager's approval.
+    public bool HasPendingEdit { get; private set; }
+
     [BindProperty]
     [Display(Name = "Comment")]
     [Required(ErrorMessage = Messages.CommentRequired)]
@@ -50,6 +56,7 @@ public class DetailsModel : PageModel
     public async Task<IActionResult> OnGetAsync(int id)
     {
         var actor = await _currentUser.GetUserAsync();
+        if (actor is null) return Challenge();
         var loaded = await LoadAsync(id, actor);
         return loaded ?? Page();
     }
@@ -57,6 +64,7 @@ public class DetailsModel : PageModel
     public async Task<IActionResult> OnPostCommentAsync(int id)
     {
         var actor = await _currentUser.GetUserAsync();
+        if (actor is null) return Challenge();
 
         if (!ModelState.IsValid)
         {
@@ -90,6 +98,7 @@ public class DetailsModel : PageModel
     public async Task<IActionResult> OnGetImageAsync(int id, int imageId)
     {
         var actor = await _currentUser.GetUserAsync();
+        if (actor is null) return Challenge();
         var view = await _requests.GetForViewAsync(id, actor);
         if (!view.Succeeded)
             return NotFound();
@@ -122,6 +131,8 @@ public class DetailsModel : PageModel
             Comments = comments.Value;
 
         Images = await _images.GetForRequestAsync(id);
+
+        HasPendingEdit = await _approvals.HasPendingAsync(id);
 
         return null;
     }

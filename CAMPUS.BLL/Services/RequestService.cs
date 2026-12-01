@@ -10,7 +10,8 @@ using System.Security.AccessControl;
 
 namespace CAMPUS.BLL.Services;
 
-// Reporting and my requests: create, view, edit and delete a request (FR-03, FR-04).
+// Reporting and my requests: create, view and delete a request (FR-03, FR-04).
+// Editing goes through EditApprovalService, because it needs the facilities manager's permission.
 public class RequestService : IRequestService
 {
     private readonly IServiceRequestRepository _requests;
@@ -90,63 +91,28 @@ public class RequestService : IRequestService
     {
         var isReporter = request.ReporterId == actor.Id;
         var isOpenForChanges = request.Status != RequestStatus.Resolved;
+        // The reporter may propose changes; they only apply after a facilities manager approves them.
         var editable = isReporter && RequestRules.IsEditable(request);
 
         return new RequestPermissions
         {
             CanEdit = editable,
-            CanDelete = editable,
+            CanDelete = AccessRules.CanDelete(actor),
             CanAssign = AccessRules.CanAssign(actor) && isOpenForChanges,
             CanChangeStatus = AccessRules.CanChangeStatus(request, actor) && isOpenForChanges,
             CanComment = AccessRules.CanView(request, actor) && isOpenForChanges
         };
     }
 
-    // Saves the reporter's changes while the request is still open and unassigned.
-    public async Task<ServiceResult> UpdateAsync(int id, RequestInput input, User actor)
-    {
-        var request = await _requests.GetByIdAsync(id);
-        if (request is null)
-            return ServiceResult.NotFound(Messages.RequestNotFound);
-
-        if (request.ReporterId != actor.Id)
-            return ServiceResult.Forbidden();
-
-        if (!RequestRules.IsEditable(request))
-            return ServiceResult.Invalid(Messages.RequestLocked);
-
-        var check = RequestRules.Validate(input);
-        if (!check.Succeeded)
-            return check;
-
-        var exists = await CheckCategoryAndCampusAsync(input);
-        if (!exists.Succeeded)
-            return exists;
-
-        request.Title = input.Title.Trim();
-        request.Description = input.Description.Trim();
-        request.CategoryId = input.CategoryId;
-        request.CampusId = input.CampusId;
-        request.Location = input.Location.Trim();
-        request.Priority = input.Priority;
-        request.UpdatedAt = Now();
-
-        await _requests.UpdateAsync(request);
-        return ServiceResult.Success();
-    }
-
-    // Deletes the reporter's request while it's still open and unassigned.
+    // Deletes a request; only facilities managers and administrators may do this.
     public async Task<ServiceResult> DeleteAsync(int id, User actor)
     {
         var request = await _requests.GetByIdAsync(id);
         if (request is null)
             return ServiceResult.NotFound(Messages.RequestNotFound);
 
-        if (request.ReporterId != actor.Id)
+        if (!AccessRules.CanDelete(actor))
             return ServiceResult.Forbidden();
-
-        if (!RequestRules.IsEditable(request))
-            return ServiceResult.Invalid(Messages.RequestLocked);
 
         await _requests.DeleteAsync(request);
         return ServiceResult.Success();

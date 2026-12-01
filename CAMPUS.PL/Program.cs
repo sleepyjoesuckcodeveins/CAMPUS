@@ -89,6 +89,10 @@ builder.Services.AddCampusNotifications(builder.Configuration);          // Pers
 // Categories (FR-10)
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+
+// Editing with the facilities manager's permission (Yahya)
+builder.Services.AddScoped<IRequestEditRepository, RequestEditRepository>();
+builder.Services.AddScoped<IEditApprovalService, EditApprovalService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

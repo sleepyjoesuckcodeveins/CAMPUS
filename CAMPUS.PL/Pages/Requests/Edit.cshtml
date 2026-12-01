@@ -9,7 +9,7 @@
     <div>
         <span class="eyebrow">@ViewData["RefCode"]</span>
         <h1 class="page-title">Edit request</h1>
-        <p class="page-subtitle">You can change your request until it's assigned to a team.</p>
+        <p class="page-subtitle">Your changes are sent to the facilities manager, and only apply after they approve them.</p>
     </div>
 </div>
 
@@ -22,7 +22,7 @@
 
             <div class="d-flex gap-2">
                 <button type="submit" class="btn btn-campus">
-                    <i class="bi bi-check-lg" aria-hidden="true"></i> Save changes
+                    <i class="bi bi-send" aria-hidden="true"></i> Send for approval
                 </button>
                 <a asp-page="/Requests/Details" asp-route-id="@id" class="btn btn-campus-link">Cancel</a>
             </div>

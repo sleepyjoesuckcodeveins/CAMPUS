@@ -26,14 +26,32 @@
                 <i class="bi bi-people" aria-hidden="true"></i> Assign team
             </a>
         }
-        @if (Model.Permissions.CanEdit)
+        @if (Model.Permissions.CanEdit && !Model.HasPendingEdit)
         {
             <a asp-page="/Requests/Edit" asp-route-id="@r.Id" class="btn btn-campus-outline">
                 <i class="bi bi-pencil" aria-hidden="true"></i> Edit
             </a>
         }
+        @if (Model.Permissions.CanDelete)
+        {
+            <a asp-page="/Requests/Delete" asp-route-id="@r.Id" class="btn btn-campus-outline">
+                <i class="bi bi-trash" aria-hidden="true"></i> Delete
+            </a>
+        }
     </div>
 </div>
+
+@if (Model.HasPendingEdit)
+{
+    <div class="flash flash-success" role="status">
+        <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+        @CAMPUS.BLL.Common.Messages.EditPending
+        @if (Model.Permissions.CanAssign)
+        {
+            <a asp-page="/Manager/EditApprovals" class="ms-2">Review the changes</a>
+        }
+    </div>
+}
 
 <div class="row g-3">
     <div class="col-lg-7">
@@ -45,9 +63,9 @@
                 <p class="request-description">@r.Description</p>
                 <dl class="detail-list">
                     <dt>Category</dt>
-                    <dd>@r.Category?.Name.OrDash()</dd>
+                    <dd>@((r.Category?.Name).OrDash())</dd>
                     <dt>Campus</dt>
-                    <dd>@r.Campus?.Name.OrDash()</dd>
+                    <dd>@((r.Campus?.Name).OrDash())</dd>
                     <dt>Location</dt>
                     <dd>@r.Location.OrDash()</dd>
                     <dt>Priority</dt>
@@ -55,9 +73,9 @@
                     <dt>Status</dt>
                     <dd><partial name="_StatusBadge" model="r.Status" /></dd>
                     <dt>Assigned team</dt>
-                    <dd>@r.AssignedTeam?.Name.OrDash()</dd>
+                    <dd>@((r.AssignedTeam?.Name).OrDash())</dd>
                     <dt>Reported by</dt>
-                    <dd>@r.Reporter?.Name.OrDash()</dd>
+                    <dd>@((r.Reporter?.Name).OrDash())</dd>
                     <dt>Created</dt>
                     <dd>@r.CreatedAt.ToDisplayDate()</dd>
                 </dl>
@@ -102,7 +120,7 @@
                         {
                             <li class="mb-3 pb-3 border-bottom">
                                 <div class="d-flex justify-content-between">
-                                    <strong>@c.Author?.Name.OrDash()</strong>
+                                    <strong>@((c.Author?.Name).OrDash())</strong>
                                     <small class="text-muted">@c.CreatedAt.ToDisplayDate()</small>
                                 </div>
                                 <div>@c.Text</div>

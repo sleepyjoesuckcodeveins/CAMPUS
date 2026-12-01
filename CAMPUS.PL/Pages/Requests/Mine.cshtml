@@ -55,20 +55,17 @@ else
                                 <a asp-page="/Requests/Details" asp-route-id="@r.Id" class="req-title">@r.Title</a>
                                 <div class="req-meta">@r.RefCode() · @r.Location</div>
                             </td>
-                            <td>@r.Category?.Name.OrDash()</td>
-                            <td>@r.Campus?.Name.OrDash()</td>
+                            <td>@((r.Category?.Name).OrDash())</td>
+                            <td>@((r.Campus?.Name).OrDash())</td>
                             <td><partial name="_PriorityBadge" model="r.Priority" /></td>
                             <td><partial name="_StatusBadge" model="r.Status" /></td>
-                            <td>@r.AssignedTeam?.Name.OrDash()</td>
+                            <td>@((r.AssignedTeam?.Name).OrDash())</td>
                             <td class="text-end">@r.CreatedAt.ToTimeAgo()</td>
                             <td class="text-end">
                                 @if (Model.CanEdit(r))
                                 {
                                     <a asp-page="/Requests/Edit" asp-route-id="@r.Id" class="btn btn-sm btn-campus-outline">
                                         <i class="bi bi-pencil" aria-hidden="true"></i> Edit
-                                    </a>
-                                    <a asp-page="/Requests/Delete" asp-route-id="@r.Id" class="btn btn-sm btn-campus-outline">
-                                        <i class="bi bi-trash" aria-hidden="true"></i> Delete
                                     </a>
                                 }
                             </td>
