@@ -1,0 +1,66 @@
+﻿@page
+@model CAMPUS.PL.Pages.Admin.CategoriesModel
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Administration</span>
+        <h1 class="page-title">Categories</h1>
+        <p class="page-subtitle">Add, rename or delete the categories employees can choose from.</p>
+    </div>
+</div>
+
+<div class="card-c mb-3">
+    <div class="card-c-header">
+        <h2 class="card-c-title">Add a category</h2>
+    </div>
+    <div class="card-c-body">
+        <form method="post" asp-page-handler="Create" class="d-flex gap-2 align-items-start">
+            <div class="flex-grow-1">
+                <input asp-for="NewName" class="form-control" placeholder="For example: Lighting" maxlength="100" />
+                <span asp-validation-for="NewName" class="field-error"></span>
+            </div>
+            <button type="submit" class="btn btn-campus">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card-c">
+    <div class="card-c-header">
+        <h2 class="card-c-title">All categories</h2>
+    </div>
+    <div class="card-c-body">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th class="text-end">Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model.Categories)
+                {
+                    <tr>
+                        <td>
+                            <form method="post" asp-page-handler="Rename" asp-route-id="@c.Id" class="d-flex gap-2">
+                                <input name="Name" value="@c.Name" class="form-control form-control-sm" maxlength="100" />
+                                <button type="submit" class="btn btn-campus-outline btn-sm">Save</button>
+                            </form>
+                        </td>
+                        <td class="text-end">
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@c.Id">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash" aria-hidden="true"></i> Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
